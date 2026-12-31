@@ -1,6 +1,6 @@
 {
- "name": "Daily Allowance",
- "short_name": "Allowance",
+ "name": "Pockit",
+ "short_name": "Pockit",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

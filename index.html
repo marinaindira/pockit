@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6550bd">
 <style>body{margin:0}[hidden]{display:none!important}</style>
-<title>Daily Allowance</title>
+<title>Pockit</title>
 <meta name="claude:search" content="A purple-lilac money journal. Type spending like a chat in English or Indonesian, see a daily allowance until payday, category budgets, custom categories and savings goals. Formerly Jatah Harian.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
@@ -65,7 +65,7 @@ h1{white-space:nowrap}#helpbtn{padding:3px 12px;font-size:13px;margin-left:auto}
 </head>
 <body>
 <div class="wrap">
-  <div class="row"><h1>Daily Allowance</h1><button type="button" id="helpbtn">Help</button><span class="mute" id="today"></span></div>
+  <div class="row"><h1>Pockit</h1><button type="button" id="helpbtn">Help</button><span class="mute" id="today"></span></div>
   <div id="msg" class="mute" role="status">Loading your entries…</div>
   <main id="view"></main>
 </div>
@@ -462,8 +462,8 @@ function waitCard(c){return cfg.wait?el('section',{class:'card'},el('strong',{},
 function applyBackup(text,done){let d;try{d=JSON.parse(text);if(!(d.cfg&&d.cfg.budget>0&&Array.isArray(d.tx)))throw 0}catch(e){note('That backup couldn’t be read.',true);return}
   return save(async()=>{await store.setCfg(d.cfg);for(const t of d.tx)if(/^[a-z0-9]+$/.test(t.id)&&t.amt>0&&/^\d{4}-\d\d-\d\d$/.test(t.date))await store.put(t)}).then(()=>{if($('msg').className!=='bad')note(done)})}
 // own copy only: once a week, a tap on Add also saves a dated backup file
-function autoBackup(){if(!local||!cfg||tx.length<5||Date.now()-(+ls('bk-at')||0)<7*864e5)return;exportData('daily-allowance-backup-'+iso(new Date())+'.json',true)}
-async function exportData(name,auto){const data=JSON.stringify({cfg,tx}),filename=typeof name==='string'?name:'daily-allowance-data.json';
+function autoBackup(){if(!local||!cfg||tx.length<5||Date.now()-(+ls('bk-at')||0)<7*864e5)return;exportData('pockit-backup-'+iso(new Date())+'.json',true)}
+async function exportData(name,auto){const data=JSON.stringify({cfg,tx}),filename=typeof name==='string'?name:'pockit-data.json';
   try{if(window.claude){if(!downloads)return note('Saving files isn’t available in this view.',true);await downloads.save({filename,data})}
     else{const a=el('a',{href:URL.createObjectURL(new Blob([data],{type:'application/json'})),download:filename});a.click()}
     ls('bk-at',String(Date.now()));if(auto===true)setTimeout(()=>$('msg').append(' Weekly backup saved to your Downloads.'),600);else note('Data file saved. Put it in Google Drive to open it on the other app.')}catch(e){note('The file wasn’t saved.',true)}}
@@ -570,7 +570,7 @@ function streak(c){const dates=tx.filter(t=>!t.income&&!t.trip&&!t.papa).map(t=>
   for(let d=day(c.today);iso(d)>=from;d.setDate(d.getDate()-1)){const day_=iso(d),k=calc(cfg,tx.filter(t=>t.date<=day_),new Date(d));if(k.spentToday>k.jatah)break;n++}
   return n}
 function payLink(){const now=new Date(),d=new Date(now.getFullYear(),now.getMonth(),cfg.pay);if(d<=now)d.setMonth(d.getMonth()+1);const f=x=>iso(x).replace(/-/g,''),n=new Date(d);n.setDate(n.getDate()+1);
-  return el('a',{target:'_blank',rel:'noopener',style:'color:var(--accent);font-weight:700',href:'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'Payday: log it in Daily Allowance',details:'Type "gaji masuk" and add anything you missed from blu.',dates:f(d)+'/'+f(n),recur:'RRULE:FREQ=MONTHLY'})},'Add payday reminder to calendar')}
+  return el('a',{target:'_blank',rel:'noopener',style:'color:var(--accent);font-weight:700',href:'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'Payday: log it in Pockit',details:'Type "gaji masuk" and add anything you missed from blu.',dates:f(d)+'/'+f(n),recur:'RRULE:FREQ=MONTHLY'})},'Add payday reminder to calendar')}
 function missedCard(c){const last=tx.map(t=>t.date).filter(d=>d<=c.today).sort().pop();if(!last||(day(c.today)-day(last))/864e5<2)return null;
   return el('section',{class:'card'},el('strong',{},'Anything missing?'),el('div',{class:'mute'},'Nothing logged since '+shortDate(last)+'. Check blu and add what you missed, e.g. "lunch 25k kemarin blu".'))}
 // plain sentences that are not in the guide: offer the closest commands
@@ -663,14 +663,14 @@ async function exportExcel(){try{if(!window.XLSX)await loadScript('https://cdnjs
     add('Bills',[['Name','Amount (Rp)','Every (months)','Next due'],...(cfg.bills||[]).map(b=>[b.name,b.amt,b.every,b.next])]);
     add('Pockets',[['Pocket','Date','What','Amount (Rp)'],...(cfg.pockets||[]).flatMap(x=>x.log.map(e=>[x.name,e.d,e.n,e.v]))]);
     add('Savings',[['Goal','Saved (Rp)','Target (Rp)'],...(cfg.goals||[]).map(g=>[g.name,g.saved,g.target])]);
-    const data=XLSX.write(wb,{type:'array',bookType:'xlsx'}),filename='daily-allowance-'+iso(new Date())+'.xlsx';
+    const data=XLSX.write(wb,{type:'array',bookType:'xlsx'}),filename='pockit-'+iso(new Date())+'.xlsx';
     if(window.claude){if(!downloads)return note('Saving files isn’t available in this view.',true);await downloads.save({filename,data})}
     else{const a=el('a',{href:URL.createObjectURL(new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),download:filename});a.click()}
     note('Excel file ready.')}catch(e){note(e&&e.code==='declined'?'Export cancelled.':'Couldn’t export. Check your connection and try again.',true)}}
 // backup reminder and Drive sync, only for the self-hosted copy
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 let local=false,token=null,tokenEnd=0,syncing=false,syncTimer=null;
-const FILE='daily-allowance-data.json',getGone=()=>{try{return JSON.parse(ls('gone'))||{}}catch(e){return{}}};
+const FILE='pockit-data.json',getGone=()=>{try{return JSON.parse(ls('gone'))||{}}catch(e){return{}}};
 function mergeData(mine,theirs,firstTime){const gone={...(theirs.gone||{})};for(const[k,v]of Object.entries(mine.gone||{}))gone[k]=Math.max(v,gone[k]||0);
   const map=new Map();for(const t of[...(theirs.tx||[]),...mine.tx]){const o=map.get(t.id);if(!o||(t.u||0)>=(o.u||0))map.set(t.id,t)}
   const out=[...map.values()].filter(t=>!(gone[t.id]>=(t.u||0)));
