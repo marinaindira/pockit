@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6550bd">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Daily Allowance</title>
+<meta name="claude:search" content="A purple-lilac money journal. Type spending like a chat in English or Indonesian, see a daily allowance until payday, category budgets, custom categories and savings goals. Formerly Jatah Harian.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<style>
+/* layout: satu kolom HP, angka jatah besar di atas, kotak chat menempel di bawah, tab di paling bawah */
+:root{--bg:#f3f1fb;--card:#fff;--fg:#231d42;--mute:#6a6486;--line:#dfdaf1;--accent:#6550bd;--on:#fff;--sun:#a593e6;--warn:#d99a2b;--bad:#b0394f;--d:'Bricolage Grotesque',sans-serif;--b:'DM Sans',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15122a;--card:#201c3a;--fg:#eeebfb;--mute:#a7a1c6;--line:#37315c;--accent:#b4a5f7;--on:#1b1540;--sun:#8f7ddb;--warn:#f0bd5c;--bad:#ff929f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15122a;--card:#201c3a;--fg:#eeebfb;--mute:#a7a1c6;--line:#37315c;--accent:#b4a5f7;--on:#1b1540;--sun:#8f7ddb;--warn:#f0bd5c;--bad:#ff929f;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 var(--b)}
+.wrap{max-width:520px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 210px}
+h1,h2{font-family:var(--d);margin:0}
+h1{font-size:20px}h2{font-size:17px;margin:22px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
+.hero{background:var(--accent);color:var(--on);border:0}
+.big{font:800 clamp(36px,12vw,52px)/1.1 var(--d);font-variant-numeric:tabular-nums;margin:4px 0;overflow-wrap:anywhere}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.row>*{min-width:0}
+.mute{color:var(--mute);font-size:13px}
+.num{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.bad{color:var(--bad)}
+.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.bar i.hot{background:var(--warn)}.bar i.over{background:var(--bad)}
+.item{padding:10px 0;border-top:1px solid var(--line)}.item:first-child{border:0}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px}
+label{display:block;margin-top:10px;font-weight:500}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 14px}
+button.go{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:700}
+button.x{border:0;background:none;color:var(--mute);padding:4px 8px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.dock>div{max-width:488px;margin:0 auto}
+.chat{display:flex;gap:8px}.chat input{border-radius:999px;min-width:0}
+.tabs{display:flex;margin-top:6px}.tabs button{flex:1;border:0;background:none;color:var(--mute);padding:6px 2px}
+.tabs button[aria-selected="true"]{color:var(--fg);font-weight:700;box-shadow:inset 0 -3px var(--sun)}
+#preview{font-size:13px;color:var(--mute);min-height:19px;margin:0 6px 4px}
+#msg{font-size:13px;margin-top:8px}
+.chart{display:flex;align-items:flex-end;gap:2px;margin-top:12px;border-bottom:0}
+.chart button{flex:1;min-width:0;border:0;background:none;padding:0;border-radius:4px}
+.chart button span{display:flex;align-items:flex-end;justify-content:center;height:130px;border-bottom:1px solid var(--line)}
+.chart i{display:block;width:100%;max-width:24px;background:var(--accent);border-radius:4px 4px 0 0}
+.chart small{display:block;height:18px;font-size:11px;color:var(--mute);white-space:nowrap;overflow:visible;display:flex;justify-content:center}
+summary{cursor:pointer;color:var(--mute);margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips button{border-radius:999px;padding:4px 12px;font-size:13px}
+.chips button[aria-pressed="true"]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.tabs button{font-size:13px}
+#quick{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px;scrollbar-width:none}
+#quick button{white-space:nowrap;border-radius:999px;padding:5px 12px;font-size:13px}
+h1{white-space:nowrap}#helpbtn{padding:3px 12px;font-size:13px;margin-left:auto}#today{font-size:12px;text-align:right;margin-left:8px}
+#msg button{margin:4px 6px 0 0}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<div class="wrap">
+  <div class="row"><h1>Daily Allowance</h1><button type="button" id="helpbtn">Help</button><span class="mute" id="today"></span></div>
+  <div id="msg" class="mute" role="status">Loading your entries…</div>
+  <main id="view"></main>
+</div>
+<div class="dock" id="dock" hidden><div>
+  <div id="quick" aria-label="Quick entries"></div>
+  <div id="preview" aria-live="polite"></div>
+  <form class="chat" id="chat"><input id="say" autocomplete="off" placeholder="coffee 25k gopay" aria-label="Add an entry"><button class="go">Add</button></form>
+  <nav class="tabs" id="tabs"></nav>
+</div></div>
+<script>
+const CATS={'Art Market':/art ?market|\bartmart\b|merch|sticker|keychain|\bzine|art ?print/,'Church':/church|gereja|persembahan|kolekte|perpuluhan|offering|tithe/,'Gifts':/urunan|patungan|iuran|chip(ped)? ?in|split ?bill|\bgifts?\b|\bkado\b|hadiah|birthday|ultah/,
+'Subscriptions':/subscri|langganan|gopay ?plus|spotify|netflix|youtube|icloud|google one|canva|chat ?gpt|claude|disney|vidio|apple music/,
+'Health':/health|kesehatan|\bobat\b|medicine|doctor|dokter|apotek|pharmacy|klinik|clinic|hospital|rumah sakit|vitamin|dentist/,
+'Fancy Food':/hedon|fancy|boujee|bougie|sushi|omakase|steak|brunch|dessert|fine ?dining|ayce|all you can eat|hotpot|haidilao|matcha/,'Personal Care':/\bipl\b|laser|pijet|pijat|massage|physio|fisio|salon|facial|\bspa\b|creambath|hair ?cut|potong rambut|waxing|nail/,
+'Food & Drinks':/coffee|kopi|food|lunch|dinner|breakfast|meal|makan|sarapan|bubur|nasi|ayam|chicken|rice|bakso|\bmie\b|noodle|ramen|\btea\b|\bteh\b|jajan|drink|minum|snack|boba|kantin|canteen|warteg|gofood|grabfood/,'Transport':/\bgas\b|fuel|bensin|parking|parkir|gojek|grab(?!food)|ride|ojek|ojol|angkot|train|kereta|\bkrl\b|\bbus\b|\btoll?\b|goride|gocar|taxi|didi|metro|subway/,'Shopping':/shopping|groceries|belanja|indomaret|alfamart|shopee|tokopedia|soap|sabun|skincare|clothes|baju/,'Bills':/\bbills?\b|electricity|listrik|pulsa|data plan|kuota|wifi|\brent\b|\bkos\b|\bwater\b/,'Fun':/movie|nonton|cinema|bioskop|game|trip|liburan|concert|konser/,'Other':/$^/};
+const OLD={IPL:'Personal Care','Chip-ins':'Gifts',Friends:'Gifts','Makan & Minum':'Food & Drinks',Transportasi:'Transport',Belanja:'Shopping',Tagihan:'Bills',Kuliah:'Other',Hiburan:'Fun',Lainnya:'Other',Pemasukan:'Income',Tunai:'Cash'};
+const en=x=>OLD[x]||x;
+const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const custom=()=>(typeof cfg!=='undefined'&&cfg&&cfg.custom)||[];
+const prefs=()=>(typeof cfg!=='undefined'&&cfg)||{};
+const catName=k=>(prefs().removed||[]).includes(k)?'Other':(prefs().renames||{})[k]||k;
+const allCats=()=>[...new Set([...Object.keys(CATS).filter(k=>!(prefs().removed||[]).includes(k)).map(catName),...custom()])];
+function autoCat(low){const named=[...custom(),...Object.values(prefs().renames||{})].find(c=>allCats().includes(c)&&new RegExp('(^|\\W)'+esc(c.toLowerCase())+'($|\\W)').test(low));
+  if(named)return named;const k=Object.keys(CATS).find(c=>CATS[c].test(low));return k?catName(k):'Other'}
+// dates typed in chat: kmrn, 3 hari yg lalu, 2 days ago, tgl 3, 3 des
+function takeDate(text,now){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate());let t=text.replace(/\b(kmrn|kmren|kmarin|kemaren|kemren)\b/gi,'kemarin'),m,found=false;
+  const cut=x=>{t=t.replace(x,' ');found=true};
+  if(m=t.match(/\b(\d{1,3})\s*(hari|days?|minggu|weeks?)\s*(?:(?:yang|yg)\s*)?(?:lalu|ago|yll)\b/i)||t.match(/\b(\d{1,3})\s*(hari|days?)\b(?=.*\b(?:owe|owes|utang|ngutang)\b)|\b(?:owe|owes|utang|ngutang)\b.*?\b(\d{1,3})\s*(hari|days?)\b/i)){
+    const n=+(m[1]||m[3]),unit=m[2]||m[4];d.setDate(d.getDate()-n*(/^(m|w)/i.test(unit)?7:1));cut(m[3]?new RegExp('\\b'+m[3]+'\\s*'+m[4]+'\\b','i'):m[1]&&/(lalu|ago|yll)$/i.test(m[0])?m[0]:new RegExp('\\b'+m[1]+'\\s*'+m[2]+'\\b','i'))}
+  else if(m=t.match(/\b(minggu (?:yang |yg )?lalu|last week)\b/i)){d.setDate(d.getDate()-7);cut(m[0])}
+  else if(m=t.match(/\b(kemarin lusa|day before yesterday)\b/i)){d.setDate(d.getDate()-2);cut(m[0])}
+  else{const f=findDate(t,now,true);
+    if(f&&/[a-z]/i.test(f.raw)){d.setTime(day(f.date).getTime());cut(new RegExp('(?:\\b(?:tanggal|tangal|tanggl|tgl|on)\\s+)?'+esc(f.raw),'i'))}
+    else if(m=t.match(/\b(?:tanggal|tangal|tanggl|tgl)\s*(\d{1,2})\b/i)){if(+m[1]>d.getDate())d.setMonth(d.getMonth()-1,+m[1]);else d.setDate(+m[1]);cut(m[0])}
+    else{const w=t.split(/\s+/).find(x=>/^[a-z]+$/i.test(x)&&/^(kemarin|yesterday)$/.test(fixWord(x)));if(w){d.setDate(d.getDate()-1);cut(new RegExp('\\b'+w+'\\b'))}}}
+  return{date:iso(d),rest:t.replace(/\s+/g,' ').trim(),found}}
+const WALLETS={gopay:'GoPay',ovo:'OVO',dana:'DANA',shopeepay:'ShopeePay',bca:'BCA',bri:'BRI',bni:'BNI',mandiri:'Mandiri',jago:'Jago',cash:'Cash',tunai:'Cash',blu:'blu'};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const day=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const rp=n=>(n<0?'-':'')+'Rp'+Math.abs(Math.round(n)).toLocaleString('id-ID');
+function money(s){const all=[...s.toLowerCase().matchAll(/(\d+(?:[.,]\d+)*)\s*(rb|ribu|thousand|k|jt|juta|million|mio|m)?(?![a-z0-9])/g)];
+  const m=all.find(x=>x[2])||all.find(x=>x[1].replace(/\D/g,'').length>2)||all[0];if(!m)return null;
+  const mult=m[2]?(/^[jm]/.test(m[2])?1e6:1e3):1;
+  let t=m[1];t=/^\d{1,3}([.,]\d{3})+$/.test(t)?t.replace(/[.,]/g,''):t.replace(',','.');
+  const v=Math.round(parseFloat(t)*mult);return v>0?{v,raw:m[0]}:null}
+const VOCAB='undo search cari gift kado hadiah health medicine obat dokter doctor apotek vitamin friends teman rename delete remove hapus ganti change event category kategori tambah budget owes utang ngutang yesterday kemarin today tomorrow besok gopay shopeepay mandiri cash tunai salary allowance income gajian beasiswa coffee kopi lunch dinner breakfast makan sarapan bubur nasi ayam chicken rice bakso noodle jajan drink minum snack boba kantin canteen warteg gofood grabfood fuel bensin parking parkir gojek ride ojek angkot train kereta goride gocar hedon fancy boujee sushi omakase steak brunch dessert hotpot haidilao matcha shopping groceries belanja indomaret alfamart shopee tokopedia soap sabun skincare clothes baju bill electricity listrik pulsa wifi rent subscription spotify netflix water print photocopy fotokopi book buku tuition class kuliah stationery movie nonton cinema bioskop game trip liburan concert konser church gereja persembahan kolekte perpuluhan offering tithe urunan patungan iuran artmarket merch sticker keychain'.split(' ');
+function near(a,b){if(a.length===b.length){const d=[...a].map((c,i)=>c===b[i]?-1:i).filter(i=>i>=0);
+    if(d.length===2&&d[1]===d[0]+1&&a[d[0]]===b[d[1]]&&a[d[1]]===b[d[0]])return true;return b.length>=5&&d.length===1}
+  if(b.length<5||Math.abs(a.length-b.length)!==1)return false;const[x,y]=a.length<b.length?[a,b]:[b,a];let i=0;while(i<x.length&&x[i]===y[i])i++;return x.slice(i)===y.slice(i+1)}
+function fixWord(w){const l=w.toLowerCase();const words=[...VOCAB,...custom().flatMap(c=>c.toLowerCase().split(' '))];
+  if(l.length<4||words.includes(l)||words.includes(l.replace(/s$/,'')))return l;return words.find(v=>near(l,v))||l}
+const fix=text=>text.toLowerCase().replace(/[a-z]+/g,fixWord);
+const MONTHS={jan:0,feb:1,mar:2,apr:3,may:4,mei:4,jun:5,jul:6,aug:7,agu:7,sep:8,oct:9,okt:9,nov:10,dec:11,des:11};
+function eventCommand(text,now){const t=text.trim();const first=t.split(/\s+/).map(fixWord);
+  if(/^(end|stop|cancel|selesai)$/.test(first[0])&&first[1]==='event')return{end:true};
+  let skip=first[0]==='event'?1:/^(start|mulai)$/.test(first[0])&&first[1]==='event'?2:0;if(!skip)return null;
+  let rest=t.split(/\s+/).slice(skip).join(' ').replace(/^mode\s+/i,'');const d=new Date(now.getFullYear(),now.getMonth(),now.getDate());let date=d;
+  const word=rest.split(' ').find(w=>/^(today|tomorrow|besok)$/.test(fixWord(w)));
+  if(word){if(fixWord(word)!=='today')date=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);rest=rest.replace(word,' ')}
+  const m=rest.match(/\b(\d{1,2})(?:\/(\d{1,2})\b|\s*(january|february|march|april|august|september|october|november|december|januari|februari|maret|mei|juni|juli|agustus|oktober|desember|jan|feb|mar|apr|may|jun|jul|aug|agu|sep|oct|okt|nov|dec|des)\b)/i);
+  if(m){date=new Date(d.getFullYear(),m[2]?m[2]-1:MONTHS[m[3].toLowerCase().slice(0,3)],+m[1]);if(date<d)date.setFullYear(date.getFullYear()+1);rest=rest.replace(m[0],' ')}
+  const a=money(rest);if(a)rest=rest.replace(new RegExp(esc(a.raw),'i'),' ');
+  return{name:rest.replace(/\s+/g,' ').trim().slice(0,30),cap:a?a.v:0,date:iso(date)}}
+function findDate(text,now,past){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const m=text.match(/\b(\d{1,2})(?:\/(\d{1,2})\b|\s*(january|february|march|april|august|september|october|november|december|januari|februari|maret|mei|juni|juli|agustus|oktober|desember|jan|feb|mar|apr|may|jun|jul|aug|agu|sep|oct|okt|nov|dec|des)\b)/i);if(!m)return null;
+  const x=new Date(d.getFullYear(),m[2]?m[2]-1:MONTHS[m[3].toLowerCase().slice(0,3)],+m[1]);
+  if(past&&x>d)x.setFullYear(x.getFullYear()-1);if(!past&&x<d)x.setFullYear(x.getFullYear()+1);return{date:iso(x),raw:m[0]}}
+function billCommand(text,now){const w=text.trim().split(/\s+/);if(!/^(bill|tagihan)$/i.test(w[0]))return null;let rest=w.slice(1).join(' ');
+  const ev=rest.match(/(?:every|tiap|setiap)\s*(\d{1,2})?\s*(?:months?|bulan|bln)(?:\s+sekali)?/i);if(ev)rest=rest.replace(ev[0],' ');
+  const k=rest.match(/\b(last|paid|terakhir|next|due)(?:\s+(?:paid|bayar|on|tgl|tanggal))*/i);let last=null,next=null;
+  if(k){const past=/last|paid|terakhir/i.test(k[1]),f=findDate(rest.slice(k.index+k[0].length),now,past);if(f){past?last=f.date:next=f.date;rest=rest.replace(k[0],' ').replace(f.raw,' ')}}
+  if(!ev&&!last&&!next)return null;const a=money(rest);if(a)rest=rest.replace(new RegExp(esc(a.raw),'i'),' ');
+  return{name:rest.replace(/\s+/g,' ').trim().slice(0,30),amt:a?a.v:0,every:ev?+(ev[1]||1):0,last,next}}
+const UNITS={CNY:'yuan|rmb|cny|元',JPY:'yen|jpy',KRW:'won|krw',SGD:'sgd',MYR:'myr|ringgit|rm',THB:'thb|baht',USD:'usd|dollars?',EUR:'eur|euros?',HKD:'hkd',AUD:'aud',GBP:'gbp|pounds?',TWD:'twd|ntd',VND:'vnd|dong'};
+const PLACES={china:'CNY',japan:'JPY',jepang:'JPY',korea:'KRW',singapore:'SGD',singapura:'SGD',malaysia:'MYR',thailand:'THB',usa:'USD',america:'USD',amerika:'USD',europe:'EUR',eropa:'EUR','hong kong':'HKD',hongkong:'HKD',australia:'AUD',uk:'GBP',england:'GBP',inggris:'GBP',taiwan:'TWD',vietnam:'VND'};
+const num=x=>+(/^\d{1,3}([.,]\d{3})+$/.test(x)?x.replace(/[.,]/g,''):x.replace(',','.'));
+const rateFor=cur=>cur==='IDR'?1:(cfg&&cfg.rates&&cfg.rates[cur])||(cur==='CNY'&&((cfg&&cfg.rate)||2743))||0;
+const curOf=t=>t&&(t.cur||'CNY');
+const fxLabel=t=>t.yuan?'CNY '+t.yuan:t.fx?t.cur+' '+t.fx:'';
+function foreign(typed){const trip=cfg&&cfg.trip,here=trip&&curOf(trip)!=='IDR'?curOf(trip):null;
+  const signs={'¥':here==='JPY'?'JPY':'CNY','$':here&&/USD|SGD|HKD|AUD|TWD/.test(here)?here:'USD','€':'EUR','£':'GBP'};
+  let m=typed.match(/([¥$€£])\s*(\d+(?:[.,]\d+)*)/);if(m)return{cur:signs[m[1]],v:num(m[2]),raw:m[0]};
+  for(const[cur,u]of Object.entries(UNITS)){m=typed.match(new RegExp('(\\d+(?:[.,]\\d+)*)\\s*(?:'+u+')(?![a-z])'))||typed.match(new RegExp('\\b(?:'+u+')\\s*(\\d+(?:[.,]\\d+)*)'));if(m)return{cur,v:num(m[1]),raw:m[0]}}
+  return null}
+function parse(text,now){const when=takeDate(text.toLowerCase(),now);let typed=when.rest;
+  const income=/\b(salary|income|received|allowance|scholarship|gaji|gajian|masuk|terima|kiriman|honor|beasiswa)\b/.test(fix(typed));
+  const dadRx=/(#(papa|dad)\b|\b(by|from|dari|pake|pakai)\s+(papa|dad|ayah|bokap)\b|(?<!\b(for|buat|untuk)\s)\b(papa|dad|bokap)\s*$)/;
+  const dad=!income&&dadRx.test(typed);if(dad)typed=typed.replace(dadRx,' ');
+  // other currencies: written with a unit or sign, or any bare number while abroad
+  let x=foreign(typed),a;
+  if(x)a={raw:x.raw};else{a=money(typed);if(!a)return null;const tc=cfg&&cfg.trip&&curOf(cfg.trip),bare=a.raw.trim();
+    if(tc&&tc!=='IDR'&&/^\d+([.,]\d{1,2})?$/.test(bare))x={cur:tc,v:num(bare)}}
+  if(x&&!rateFor(x.cur))return{noRate:x.cur};
+  const amt=x?Math.round(x.v*rateFor(x.cur)):a.v;if(!(amt>0))return null;
+  const low=fix(typed);const w=Object.keys(WALLETS).find(k=>new RegExp('\\b'+k+'\\b').test(low.replace(/gopay ?plus/g,' ')));
+  const cat=income?'Income':autoCat(low);
+  let note=typed.replace(a.raw,' ').replace(/[a-z]+/g,x=>{const f=fixWord(x);return f===w&&!/gopay ?plus/.test(typed)?' ':x});
+  note=note.replace(/\s+/g,' ').trim()||cat;
+  const out={amt,note:note[0].toUpperCase()+note.slice(1),cat,wallet:w?WALLETS[w]:'Cash',date:when.date,income};
+  if(x){out.fx=x.v;out.cur=x.cur}if(dad)out.papa=true;return out}
+function tripCommand(text){const t=text.trim().toLowerCase();let m;
+  const places=Object.keys(PLACES).join('|');
+  if(new RegExp('^(end|stop|selesai)\\s+(trip|abroad|'+places+')( mode)?$|^(end|stop|selesai)\\s+mode\\s+('+places+'|abroad)$').test(t))return{end:true};
+  if(m=t.match(/^(?:rate|kurs)\s+(?:([a-z]{3})\s+)?(\d[\d.,]*)$/))return{rate:num(m[2]),cur:m[1]?m[1].toUpperCase():null};
+  const u=t.replace(new RegExp('^('+places+'|abroad) mode\\b'),(x,w)=>w==='abroad'?'trip':'trip '+w).replace(new RegExp('^mode ('+places+')\\b'),'trip $1');
+  m=u.match(/^(?:(?:trip|abroad|luar negeri)(?: mode)?|mode (?:trip|abroad|luar negeri))(?:\s+(.*))?$/);if(!m)return null;
+  let rest=(m[1]||'').replace(/\bmode\b/,' ').trim(),rate=0,from=null,cur=null;
+  const k=rest.match(/(?:rate|kurs)\s+(\d[\d.,]*)/);if(k){rate=num(k[1]);rest=rest.replace(k[0],' ')}
+  const f=findDate(rest,new Date(),true);if(f){from=f.date;rest=rest.replace(f.raw,' ')}
+  const code=Object.keys(UNITS).find(c=>new RegExp('\\b'+c.toLowerCase()+'\\b').test(rest));if(code){cur=code;rest=rest.replace(code.toLowerCase(),' ')}
+  rest=rest.replace(/\b(from|since|dari|sejak|on|start)\b/g,' ').replace(/\s+/g,' ').trim();
+  const name=(rest||(cur?cur:'trip')).slice(0,30);
+  return{name,cur:cur||PLACES[name]||'IDR',rate,from}}
+function period(pay,now,c=cfg){let s=new Date(now.getFullYear(),now.getMonth(),pay);if(now.getDate()<pay)s.setMonth(s.getMonth()-1);
+  const t=new Date(now.getFullYear(),now.getMonth(),now.getDate()),today=iso(t),after=n=>iso(new Date(t.getFullYear(),t.getMonth(),t.getDate()+n));
+  const out=(start,end,nat)=>({start,end,nat,left:Math.max(1,Math.round((day(end)-t)/864e5)),today});
+  const w=c&&c.wait,g=c&&c.got;if(w)return out(w.since,w.eta>today?w.eta:after(3),w.since);
+  let nat=iso(s),start=nat;if(g&&g.from<=today){if(g.nat===nat)start=g.from;else if(g.nat>nat){s=day(g.nat);nat=g.nat;start=g.from}}
+  return out(start,iso(new Date(s.getFullYear(),s.getMonth()+1,pay)),nat)}
+const addMonths=(d,n)=>{const x=day(d),y=new Date(x.getFullYear(),x.getMonth()+n,1);y.setDate(Math.min(x.getDate(),new Date(y.getFullYear(),y.getMonth()+1,0).getDate()));return iso(y)};
+const idx=(d,pay)=>{const x=day(d);return x.getFullYear()*12+x.getMonth()-(x.getDate()<pay?1:0)};
+// what one bill takes out of this period, and what earlier periods already set aside for it
+function share(b,pay,p){const cur=idx(p.nat||p.start,pay),due=idx(b.next,pay);
+  if(!b.split)return{now:b.next<p.end?b.amt:0,saved:0};
+  const k=Math.max(1,due-b.since+1),part=Math.round(b.amt/k);
+  if(cur<b.since&&b.next>=p.end)return{now:0,saved:0};
+  const done=Math.max(0,Math.min(k-1,cur-b.since));
+  return b.next<p.end?{now:b.amt-part*done,saved:part*done}:{now:part,saved:part*done}}
+function calc(cfg,tx,now){const p=period(cfg.pay,now,cfg);const aside=(cfg.pockets||[]).flatMap(x=>x.log).filter(e=>e.b&&e.d>=p.start&&e.d<p.end).reduce((n,e)=>n+e.v,0);
+  const budget=cfg.first&&cfg.first.start===p.start?cfg.first.amt:cfg.budget;
+  const inP=tx.filter(t=>t.date>=p.start&&t.date<p.end&&!t.papa&&!t.trip);const out=inP.filter(t=>!t.income);
+  const sum=a=>a.reduce((n,t)=>n+t.amt-(t.saved||0),0);
+  const daily=out.filter(t=>!t.bill&&!t.ev&&!t.trip),planned=sum(out.filter(t=>t.bill||t.ev)),back=sum(inP.filter(t=>t.back));
+  const bills=(cfg.bills||[]).reduce((n,b)=>n+share(b,cfg.pay,p).now,0);
+  const e=cfg.event,held=e&&e.date>=p.today&&e.date<p.end?Math.max(0,e.cap-tx.filter(t=>t.ev===e.id).reduce((n,t)=>n+t.amt,0)):0;
+  const before=sum(daily.filter(t=>t.date<p.today)),now_=sum(daily.filter(t=>t.date>=p.today));
+  const jatah=Math.max(0,Math.floor((budget+back-bills-held-planned-aside-before)/p.left));
+  return{...p,budget,aside,inP,out,reserved:bills+held,spent:sum(out),spentToday:now_,jatah,sisaHari:jatah-now_,sisa:budget+back-sum(out)-bills-held-aside,income:sum(inP.filter(t=>t.income&&!t.back))}}
+function command(text){const t=text.trim().replace(/^(\S+)(\s+)?(\S+)?/,(x,a,g,b)=>fixWord(a)+(g||'')+(b?(/^(cat|kat|bar|new)/i.test(b)?fixWord(b):b):''));let m=t.match(/^(?:add|new|create|tambah(?:kan)?|buat)\s+(?:a\s+)?(?:new\s+)?(?:category|categori|kategori)(?:\s+baru)?\s*:?\s+(.+)$/i)||t.match(/^(?:new category|kategori baru)\s*:?\s+(.+)$/i);
+  const set=!m&&t.match(/^budget\s+(.+)$/i);if(!m&&!set)return null;
+  let name=(m||set)[1].trim();const a=money(name);if(a)name=name.toLowerCase().replace(a.raw,' ');
+  name=name.replace(/\brp\b/gi,' ').replace(/\s+/g,' ').trim().slice(0,30);
+  return{add:!!m,name,amt:a?a.v:0}}
+let editing=null,cfg=null,tx=[],tab='home',store=null,ready=false,restoreOpen=false;
+const $=id=>document.getElementById(id);
+function el(tag,attrs,...kids){const n=document.createElement(tag);for(const k in attrs||{}){if(k.startsWith('on'))n[k]=attrs[k];else n.setAttribute(k,attrs[k])}n.append(...kids.filter(x=>x!=null&&x!==false));return n}
+const note=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':'mute'};
+async function save(fn){try{await fn();note('')}catch(e){note('Couldn’t save. Try again.',true)}render()}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+function bar(used,max){const r=max>0?used/max:used>0?1.1:0;const i=el('i',{class:r>1?'over':r>.8?'hot':''});i.style.width=Math.min(100,r*100)+'%';return el('div',{class:'bar'},i)}
+const edit=id=>{editing=id;document.activeElement.blur();render()};
+function txEdit(t){const cats=[...new Set([...allCats(),'Bills',t.cat])],wallets=[...new Set([...Object.values(WALLETS),t.wallet])];
+  const pick=(id,list,v)=>{const x=el('select',{id},...list.map(o=>el('option',{value:o},o)));x.value=v;return x};
+  return el('form',{class:'item',onsubmit:e=>{e.preventDefault();const amt=val('x-a'),date=$('x-d').value,name=$('x-n').value.trim();
+      if(!name||!amt||!date){note('Fill in the name, amount and date.',true);return}
+      const n={...t,note:name,amt,date,cat:t.income?t.cat:$('x-c').value,wallet:$('x-w').value};if(t.saved)n.saved=Math.min(t.saved,amt);if(!t.income){if($('x-p').value==='Dad')n.papa=true;else delete n.papa}if(n.amt!==t.amt){delete n.yuan;delete n.fx;delete n.cur}
+      editing=null;document.activeElement.blur();save(()=>store.put(n))}},
+    ...field('Name','x-n',t.note),...field('Amount','x-a',t.amt),...field('Date','x-d',t.date,{type:'date'}),
+    t.income?null:el('label',{for:'x-c'},'Category'),t.income?null:pick('x-c',cats,t.cat),el('label',{for:'x-w'},'Paid with'),pick('x-w',wallets,t.wallet),
+    t.income?null:el('label',{for:'x-p'},'Whose money'),t.income?null:pick('x-p',['Mine','Dad'],t.papa?'Dad':'Mine'),
+    el('p',{class:'row',style:'justify-content:flex-start'},el('button',{class:'go'},'Save'),el('button',{type:'button',onclick:()=>edit(null)},'Cancel')))}
+function txRow(t){if(editing===t.id)return txEdit(t);return el('div',{class:'item row'},
+  el('div',{},el('div',{},t.note),el('div',{class:'mute'},t.cat+', '+(t.papa?'paid by Dad':t.wallet)+(fxLabel(t)?', '+fxLabel(t):'')+(t.trip?', trip':'')+', '+day(t.date).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))),
+  el('div',{class:'row'},el('span',{class:'num'+(t.income?'':' bad')},(t.income?'+':'-')+rp(t.amt)),
+  el('button',{class:'x',onclick:()=>edit(t.id)},'Edit'),el('button',{class:'x','aria-label':'Delete '+t.note,onclick:e=>{const b=e.currentTarget;if(b.textContent==='×'){b.textContent='Delete?';return}save(()=>store.del(t.id))}},'×')))}
+function field(label,id,value,extra){return[el('label',{for:id},label),el('input',{id,value:value??'',...extra})]}
+const val=id=>{const s=$(id).value.trim();if(!s)return 0;const a=money(s);return a?a.v:0};
+
+function settings(){const p=cfg;const form=el('form',{class:'card',onsubmit:e=>{e.preventDefault();
+    const budget=val('f-b'),pay=Math.min(28,Math.max(1,parseInt($('f-p').value,10)||1));
+    if(!budget){note('Enter a monthly budget first, e.g. 1.5m.',true);return}
+    const c={...p,budget,pay,cats:{},goals:p?p.goals:[],custom:custom()};delete c.first;if(p&&p.pay!==pay){delete c.wait;delete c.got}
+    for(const[i,k]of allCats().entries()){const v=val('f-c'+i);if(v)c.cats[k]=v}
+    c.daily=Object.fromEntries(Object.entries(c.daily||{}).filter(([k,m])=>c.cats[k]===m.per*m.times*30));
+    const per=period(pay,new Date(),c),rest=$('f-r').value.trim();
+    if(rest)c.first={start:per.start,amt:val('f-r')};
+    tab='home';save(()=>store.setCfg(c))}},
+  el('h2',{},p?'Edit budget':'Set up once'),
+  ...field('Monthly spending budget','f-b',p?p.budget:'',{placeholder:'1.5m or 1,5jt'}),
+  ...field('Payday / allowance date (1–28)','f-p',p?p.pay:25,{type:'number',min:1,max:28}),
+  ...field('Money left for this period (optional)','f-r',p&&p.first&&p.first.start===period(p.pay,new Date()).start?p.first.amt:'',{placeholder:'if you start mid-month'}),
+  el('p',{class:'mute'},'Category budgets can stay empty. Each one you set, such as food, gets its own daily amount on Home.'),
+  ...allCats().flatMap((k,i)=>field(k,'f-c'+i,p?p.cats[k]:'',{inputmode:'text'})),
+  el('p',{},el('button',{class:'go'},'Save')));return form}
+
+function backup(){const box=el('div');const area=el('textarea',{id:'bk',rows:4,'aria-label':'Backup data'});
+  box.append(...[sheetCard(),fileCard(),driveCard(),el('div',{class:'card'},el('h2',{},'Backup'),el('p',{class:'mute'},'Copy the text into Google Drive or Notes. To restore, paste it here and tap Restore.'),area,
+  el('p',{class:'row'},el('button',{onclick:async()=>{area.value=JSON.stringify({cfg,tx});try{await navigator.clipboard.writeText(area.value);ls('bk-at',String(Date.now()));note('Backup copied.')}catch(e){area.select();note('Copy the selected text.')}}},'Copy backup'),
+  el('button',{onclick:()=>applyBackup(area.value,'Restored.')},'Restore')))].filter(Boolean));return box}
+
+function goals(){const list=cfg.goals||[];const upd=g=>save(()=>store.setCfg({...cfg,goals:g}));
+  return[el('h2',{},'Savings goals'),...list.map((g,i)=>editing==='goal:'+i?el('form',{class:'card',onsubmit:e=>{e.preventDefault();const name=$('h-n').value.trim(),target=val('h-t'),saved=val('h-s');
+      if(!name||!target){note('Enter a name and a target amount.',true);return}editing=null;document.activeElement.blur();upd(list.map((x,j)=>j===i?{name,target,saved}:x))}},
+    ...field('Goal name','h-n',g.name),...field('Target amount','h-t',g.target),...field('Saved so far','h-s',g.saved),el('p',{class:'row',style:'justify-content:flex-start'},el('button',{class:'go'},'Save'),el('button',{type:'button',onclick:()=>edit(null)},'Cancel'))):el('div',{class:'card'},
+    el('div',{class:'row'},el('strong',{},g.name),el('button',{class:'x','aria-label':'Delete goal',onclick:e=>{const b=e.currentTarget;if(b.textContent==='×'){b.textContent='Delete?';return}upd(list.filter((_,j)=>j!==i))}},'×')),
+    el('div',{class:'row'},el('span',{class:'mute'},rp(g.saved)+' of '+rp(g.target)),el('button',{type:'button',class:'x',onclick:()=>edit('goal:'+i)},'Edit')),(()=>{const b=el('i');b.style.width=Math.min(100,g.saved/g.target*100)+'%';return el('div',{class:'bar'},b)})(),
+    el('form',{class:'chat',style:'margin-top:10px',onsubmit:e=>{e.preventDefault();const a=money(e.target.a.value);if(a)upd(list.map((x,j)=>j===i?{...x,saved:x.saved+a.v}:x))}},el('input',{name:'a',placeholder:'50k','aria-label':'Add to savings'}),el('button',{},'Add')))),
+  el('form',{class:'card',onsubmit:e=>{e.preventDefault();const name=$('g-n').value.trim(),t=val('g-t');if(!name||!t){note('Enter a name and a target amount.',true);return}upd([...list,{name,target:t,saved:0}])}},
+    ...field('Goal name','g-n','',{placeholder:'Emergency fund'}),...field('Target amount','g-t','',{placeholder:'3m or 3jt'}),el('p',{},el('button',{class:'go'},'Create goal')))]}
+
+const same=(a,b)=>a.toLowerCase()===b.toLowerCase();
+const findCat=n=>allCats().find(c=>same(c,n.trim()))||allCats().find(c=>same(c.replace(/[^a-z]/gi,''),n.replace(/[^a-z]/gi,'')))||allCats().find(c=>c===catName(ALIAS[n.toLowerCase().replace(/[^a-z]/g,'')]));
+const ALIAS={ipl:'Personal Care',pijet:'Personal Care',pijat:'Personal Care',physio:'Personal Care',mam:'Food & Drinks',mamku:'Food & Drinks',food:'Food & Drinks',makan:'Food & Drinks',makanan:'Food & Drinks',hedon:'Fancy Food',transport:'Transport',friend:'Gifts',chipins:'Gifts',chipin:'Gifts',urunan:'Gifts',patungan:'Gifts',gift:'Gifts',kado:'Gifts',subscription:'Subscriptions',langganan:'Subscriptions',kesehatan:'Health',gereja:'Church'};
+const builtinOf=name=>Object.keys(CATS).find(k=>!(cfg.removed||[]).includes(k)&&catName(k)===name);
+function moveEntries(from,to){return Promise.all(tx.filter(t=>t.cat===from).map(t=>store.put({...t,cat:to})))}
+function renameCat(from,to){to=to.trim().slice(0,30);to=to&&to[0].toUpperCase()+to.slice(1);
+  if(!to||to.startsWith('__'))return note('Type the new name.',true);
+  if(from==='Other'||from==='Income')return note(from+' can’t be renamed.',true);
+  if(allCats().some(c=>c!==from&&same(c,to))||same(to,'Other')||same(to,'Income'))return note(to+' already exists.',true);
+  const k=builtinOf(from),cats={...cfg.cats};if(from in cats){cats[to]=cats[from];if(to!==from)delete cats[from]}
+  editing=null;document.activeElement.blur();
+  const daily={...cfg.daily};if(daily[from]&&to!==from){daily[to]=daily[from];delete daily[from]}
+  return save(async()=>{await store.setCfg({...cfg,cats,daily,custom:custom().map(c=>c===from?to:c),renames:k?{...cfg.renames,[k]:to}:cfg.renames||{}});await moveEntries(from,to)}).then(()=>note(from+' is now '+to+'.'))}
+function deleteCat(name){if(name==='Other'||name==='Income')return note(name+' can’t be deleted.',true);
+  const k=builtinOf(name),cats={...cfg.cats};delete cats[name];editing=null;
+  return save(async()=>{await store.setCfg({...cfg,cats,custom:custom().filter(c=>c!==name),removed:k?[...(cfg.removed||[]),k]:cfg.removed||[]});await moveEntries(name,'Other')}).then(()=>note(name+' deleted. Its entries are now under Other.'))}
+function catManager(){return el('div',{class:'card'},el('strong',{},'Your categories'),...allCats().filter(c=>c!=='Other').map(c=>editing==='cat:'+c?
+  el('form',{class:'item chat',onsubmit:e=>{e.preventDefault();renameCat(c,$('r-n').value)}},el('input',{id:'r-n',value:c,'aria-label':'New name for '+c}),el('button',{class:'go'},'Save'),el('button',{type:'button',onclick:()=>edit(null)},'Cancel')):
+  el('div',{class:'item row'},el('span',{},c),el('div',{class:'row'},el('button',{type:'button',class:'x',onclick:()=>edit('cat:'+c)},'Rename'),confirmBtn('Delete',()=>deleteCat(c),'x')))))}
+let armed='';
+function catCommand(text){const t=text.trim().replace(/^(\S+)/,x=>fixWord(x));let m;const word='(?:(?:the\\s+)?(?:category|categori|kategori|cat)\\s+)?';
+  if(m=t.match(new RegExp('^(?:rename|change|ganti|ubah)\\s+'+word+'(.+?)\\s+(?:to|into|jadi|ke|menjadi)\\s+(.+)$','i')))return{from:m[1],to:m[2]};
+  if(m=t.match(new RegExp('^(?:delete|remove|del|hapus)\\s+'+word+'(.+)$','i')))return{del:m[1]};
+  return null}
+const shortDate=d=>day(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const confirmBtn=(label,fn,cls)=>el('button',{type:'button',class:cls||'',onclick:e=>{const b=e.currentTarget;if(b.textContent!=='Sure?'){b.textContent='Sure?';return}b.disabled=true;fn()}},label);
+const setCfg=patch=>save(()=>store.setCfg({...cfg,...patch,...(patch.event?{events:[...(cfg.events||[]),patch.event].slice(-30)}:{})}));
+// quick buttons: her repeated entries first, then starters; tapping only fills the box
+function quick(){const n={};for(const t of tx)if(!t.income&&!t.bill&&!t.yuan&&!t.fx&&!t.papa&&!t.trip){const k=t.note.toLowerCase()+'|'+t.amt+'|'+t.wallet;(n[k]=n[k]||{t,c:0}).c++}
+  const short=v=>v%1000?String(v):v/1000+'k';
+  const mine=Object.values(n).filter(x=>x.c>1).sort((a,b)=>b.c-a.c).map(x=>x.t.note.toLowerCase()+' '+short(x.t.amt)+(x.t.wallet==='Cash'?'':' '+x.t.wallet.toLowerCase()));
+  const starters=['coffee 20k','lunch 20k','parking 5k','gas 30k','snack 10k'].filter(x=>!mine.some(m=>m.startsWith(x.split(' ')[0])));
+  const box=$('quick');box.textContent='';for(const q of[...mine,...starters].slice(0,6))box.append(el('button',{type:'button',onclick:()=>{$('say').value=q;$('say').oninput();$('say').focus()}},q))}
+function totals(items){const s=l=>l.reduce((n,t)=>n+t.amt,0),dad=s(items.filter(t=>t.papa)),all=s(items);return{all,dad,mine:all-dad,foreign:Object.entries(items.reduce((o,t)=>{const c=t.yuan?'CNY':t.cur;if(c)o[c]=(o[c]||0)+(t.yuan||t.fx);return o},{})).map(([c,v])=>c+' '+Math.round(v*100)/100).join(', ')}}
+const line=(a,b)=>el('div',{class:'row'},el('span',{},a),el('span',{class:'num'},b));
+function tripBody(t){const x=totals(tx.filter(e=>e.trip===t.id&&!e.income)),back=tx.filter(e=>e.trip===t.id&&e.back).reduce((n,e)=>n+e.amt,0);
+  return[line('Total spent',rp(x.all)),line('My money',rp(x.mine-back)),back?line('Paid back to you',rp(back)):null,line("Dad's money",rp(x.dad)),x.foreign?line('In local money',x.foreign):null]}
+function tripCard(){const t=cfg.trip;if(!t)return null;
+  return el('section',{class:'card'},el('div',{class:'row'},el('strong',{},'Trip mode: '+t.name),confirmBtn('End',()=>setCfg({trip:null}),'x')),...tripBody(t),
+    el('div',{class:'mute'},'Kept out of your monthly budget.'+(curOf(t)==='IDR'?'':' 1 '+curOf(t)+' = Rp'+t.rate.toLocaleString('id-ID')+'. A plain number counts as '+curOf(t)+', "25k" stays rupiah.')))}
+function tripRecap(){const all=new Map();for(const t of[...(cfg.trips||[]),cfg.trip])if(t)all.set(t.id,t);
+  const rows=[...all.values()].filter(t=>tx.some(e=>e.trip===t.id));
+  return rows.length?[el('h2',{},'Trip recap'),...rows.reverse().map(t=>el('div',{class:'card'},el('strong',{},t.name),...tripBody(t)))]:[]}
+function dadCard(c){const d=tx.filter(t=>t.papa&&!t.income);if(!d.length)return[];const s=l=>l.reduce((n,t)=>n+t.amt,0);
+  return[el('h2',{},"Paid with Dad's money"),el('div',{class:'card'},line('This period',rp(s(d.filter(t=>t.date>=c.start&&t.date<c.end)))),line('All time',rp(s(d))),el('div',{class:'mute'},'Not taken from your budget.'))]}
+let query='',range='month',chartCat='',withTrips=false;
+const catOf=t=>t.cat;
+function searchView(){const out=el('div');
+  const draw=()=>{out.textContent='';const words=query.toLowerCase().split(/\s+/).filter(Boolean);if(!words.length)return;
+    const hit=tx.filter(t=>{const d=day(t.date),hay=[t.note,t.cat,t.wallet,t.amt,t.papa?'dad papa':'',t.trip?'trip':'',t.date,d.toLocaleDateString('en-GB',{month:'long',year:'numeric'}),d.toLocaleDateString('id-ID',{month:'long'})].join(' ').toLowerCase();return words.every(w=>hay.includes(w))}).sort((a,b)=>b.date.localeCompare(a.date));
+    out.append(el('div',{class:'mute'},hit.length+(hit.length===1?' result, ':' results, ')+rp(hit.filter(t=>!t.income).reduce((n,t)=>n+t.amt,0))+' spent'),...hit.slice(0,100).map(txRow))};
+  draw();return[el('h2',{},'Search'),el('div',{class:'card'},el('input',{id:'q',type:'search',value:query,placeholder:'coffee, gopay, december…','aria-label':'Search entries',oninput:e=>{query=e.target.value;draw()}}),out)]}
+function compare(c){const now=day(c.today),Y=now.getFullYear(),M=now.getMonth();
+  const list=tx.filter(t=>!t.income&&!t.papa&&(withTrips||!t.trip)&&(!chartCat||t.cat===chartCat));
+  const sum=(a,b)=>list.filter(t=>t.date>=a&&t.date<=b).reduce((n,t)=>n+t.amt,0),first=(y,m)=>iso(new Date(y,m,1)),last=(y,m)=>iso(new Date(y,m+1,0));
+  const bars=[];let cur,prev,vs;
+  if(range==='month'){for(let d=1;d<=now.getDate();d++){const k=iso(new Date(Y,M,d));bars.push({l:String(d),full:shortDate(k),v:sum(k,k)})}
+    const pm=new Date(Y,M-1,1),end=iso(new Date(Y,M-1,Math.min(now.getDate(),new Date(Y,M,0).getDate())));cur=sum(first(Y,M),c.today);prev=sum(iso(pm),end);vs='the same days last month'}
+  else{const[count,size]=range==='year'?[12,1]:range==='3y'?[12,3]:[5,12],endM=Y*12+M-(M%size)+size-1;
+    for(let i=count-1;i>=0;i--){const e=endM-i*size,st=e-size+1,a=new Date(0,0,1);a.setFullYear(Math.floor(st/12),st%12,1);const y=a.getFullYear(),m=a.getMonth();
+      const l=size===1?a.toLocaleDateString('en-GB',{month:'short'}):size===3?'Q'+(m/3+1)+' '+String(y).slice(2):String(y);
+      bars.push({l,full:size===1?l+' '+y:l,v:sum(first(y,m),last(y,m+size-1))})}
+    const span=range==='year'?12:range==='3y'?36:60;cur=sum(first(Y,M-span+1),c.today);prev=sum(first(Y,M-2*span+1),iso(new Date(Y,M-span,now.getDate())));vs='the period before'}
+  const max=Math.max(1,...bars.map(b=>b.v)),read=el('div',{class:'mute',role:'status'},'Tap a bar to see the amount. Highest: '+rp(Math.max(0,...bars.map(b=>b.v))));
+  const step=Math.ceil(bars.length/6);
+  const chart=el('div',{class:'chart'},...bars.map((b,i)=>{const fill=el('i');fill.style.height=(b.v?Math.max(2,b.v/max*100):0)+'%';const show=()=>{read.textContent=b.full+': '+rp(b.v)};
+    return el('button',{type:'button','aria-label':b.full+': '+rp(b.v),onclick:show,onmouseenter:show,onfocus:show},el('span',{},fill),el('small',{},(bars.length-1-i)%step===0?b.l:''))}));
+  const pick=(id,opts,v,fn,label)=>{const x=el('select',{id,'aria-label':label,onchange:e=>{fn(e.target.value);render()}},...opts.map(([a,b])=>el('option',{value:a},b)));x.value=v;return x};
+  const change=!prev?'Nothing logged in '+vs+' to compare with yet.':cur===prev?'Same as '+vs+'.':(cur>prev?'▲ Up ':'▼ Down ')+rp(Math.abs(cur-prev))+' ('+Math.round(Math.abs(cur-prev)/prev*100)+'%) from '+vs+'.';
+  const pm=iso(new Date(Y,M-1,1)),pe=iso(new Date(Y,M-1,Math.min(now.getDate(),new Date(Y,M,0).getDate())));
+  const own=tx.filter(t=>!t.income&&!t.papa&&(withTrips||!t.trip)),per=(k,a,b)=>own.filter(t=>t.cat===k&&t.date>=a&&t.date<=b).reduce((n,t)=>n+t.amt,0);
+  const rows=[...new Set(own.map(t=>t.cat))].map(k=>({k,a:per(k,first(Y,M),c.today),b:per(k,pm,pe)})).filter(x=>x.a||x.b).sort((x,y)=>y.a-x.a);
+  const table=el('details',{},el('summary',{},'Show as table'),...bars.filter(b=>b.v).map(b=>line(b.full,rp(b.v))));
+  return[el('h2',{},'Comparison'),el('div',{class:'card'},
+    el('div',{class:'chat'},pick('c-r',[['month','This month'],['year','12 months'],['3y','3 years'],['5y','5 years']],range,v=>range=v,'Time range'),pick('c-c',[['','All categories'],...[...new Set(tx.filter(t=>!t.income).map(t=>t.cat))].map(k=>[k,k])],chartCat,v=>chartCat=v,'Category')),
+    el('label',{class:'row',style:'justify-content:flex-start'},el('input',{type:'checkbox',style:'width:auto',...(withTrips?{checked:''}:{}),onchange:e=>{withTrips=e.target.checked;render()}}),'Include trip spending'),
+    el('div',{class:'big',style:'font-size:28px'},rp(cur)),el('div',{},change),chart,read,table),
+    rows.length?el('div',{class:'card'},el('strong',{},'By category, this month vs last'),...rows.map(x=>el('div',{class:'item'},line(x.k,rp(x.a)),el('div',{class:'mute'},x.b?(x.a===x.b?'Same as last month':(x.a>x.b?'▲ ':'▼ ')+rp(Math.abs(x.a-x.b))+(x.a>x.b?' more':' less')):'Nothing in these days last month')))):null]}
+let from='',to='';
+const inRange=t=>(!from||t.date>=from)&&(!to||t.date<=to);
+function rangeView(c){const out=el('div');
+  const draw=()=>{out.textContent='';if(!from&&!to){out.append(el('div',{class:'mute'},'Pick dates to see that part only. Export to Excel then uses the same dates.'));return}
+    if(from&&to&&from>to){out.append(el('div',{class:'bad'},'The start date is after the end date.'));return}
+    const list=tx.filter(inRange).sort((a,b)=>b.date.localeCompare(a.date)),own=list.filter(t=>!t.income&&!t.papa),by={};for(const t of own)by[t.cat]=(by[t.cat]||0)+t.amt;
+    out.append(line('Spent',rp(total(own))),line('Money in',rp(total(list.filter(t=>t.income&&!t.back)))),line('Paid back to you',rp(total(list.filter(t=>t.back)))),line("Dad's money",rp(total(list.filter(t=>t.papa&&!t.income)))),
+      ...Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>el('div',{class:'item'},line(k,rp(v)))),
+      el('details',{},el('summary',{},list.length+(list.length===1?' entry':' entries')),...list.slice(0,200).map(txRow)))};
+  const input=(id,label,v,set)=>[el('label',{for:id},label),el('input',{id,type:'date',value:v,onchange:e=>{set(e.target.value);draw()},oninput:e=>{set(e.target.value);draw()}})];
+  const t=day(c.today),quickSet=(label,a,b)=>el('button',{type:'button',onclick:()=>{from=a;to=b;render()}},label);
+  draw();return[el('h2',{},'Report by date'),el('div',{class:'card'},el('div',{class:'row',style:'justify-content:flex-start;flex-wrap:wrap'},
+      quickSet('This month',iso(new Date(t.getFullYear(),t.getMonth(),1)),c.today),quickSet('Last month',iso(new Date(t.getFullYear(),t.getMonth()-1,1)),iso(new Date(t.getFullYear(),t.getMonth(),0))),quickSet('All time','','')),
+    ...input('r-f','From',from,v=>from=v),...input('r-t','To',to,v=>to=v),out)]}
+function weekly(c){const t=day(c.today),mon=new Date(t.getFullYear(),t.getMonth(),t.getDate()-(t.getDay()+6)%7);
+  const at=n=>iso(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+n)),len=(t.getDay()+6)%7;
+  const spend=(a,b)=>tx.filter(x=>!x.income&&!x.papa&&!x.trip&&x.date>=a&&x.date<=b),sum=l=>l.reduce((n,x)=>n+x.amt,0);
+  const now_=spend(at(0),c.today),prev=spend(at(-7),at(len-7)),total=sum(now_),diff=total-sum(prev);
+  const by={};for(const x of now_)by[x.cat]=(by[x.cat]||0)+x.amt;const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
+  const free=[...Array(len+1).keys()].filter(i=>!now_.some(x=>x.date===at(i))).length;
+  const line=(a,b)=>el('div',{class:'row'},el('span',{},a),el('span',{class:'num'},b));
+  return[el('h2',{},'Weekly recap'),el('div',{class:'card'},el('div',{class:'mute'},'Monday to today'),line('Spent',rp(total)),
+    line('Biggest category',top?top[0]+' '+rp(top[1]):'None yet'),line('Days with no entries',String(free)),
+    el('div',{class:'mute'},!prev.length?'Nothing logged for the same days last week.':diff===0?'Same as the same days last week.':rp(Math.abs(diff))+(diff>0?' more':' less')+' than the same days last week.'))]}
+function eventRecap(c){const all=new Map();for(const e of[...(cfg.events||[]),cfg.event])if(e&&e.date<=c.today)all.set(e.id,e);
+  const rows=[...all.values()].map(e=>({e,items:tx.filter(t=>t.ev===e.id)})).filter(x=>x.items.length).sort((a,b)=>b.e.date.localeCompare(a.e.date));
+  return[el('h2',{},'Event recap'),...(rows.length?rows.map(({e,items})=>{const used=items.reduce((n,t)=>n+t.amt,0),big=items.reduce((a,b)=>b.amt>a.amt?b:a);
+    return el('div',{class:'card'},el('div',{class:'row'},el('strong',{},e.name),el('span',{class:'mute'},shortDate(e.date))),
+      el('div',{},rp(used)+' of '+rp(e.cap)+', '+(used>e.cap?rp(used-e.cap)+' over':rp(e.cap-used)+' under')),bar(used,e.cap),
+      el('div',{class:'mute'},items.length+(items.length===1?' entry':' entries')+'. Biggest: '+big.note+' '+rp(big.amt)))}):[el('div',{class:'card mute'},'Your recap appears here after you log something in event mode.')])]}
+function dueText(b,today){const n=Math.round((day(b.next)-day(today))/864e5);return n<0?'Overdue by '+-n+' days':n===0?'Due today':'Due in '+n+' days'}
+function payBill(b,c){const sh=share(b,cfg.pay,c),next=addMonths(b.next,b.every);
+  save(async()=>{await store.put({id:uid(),amt:b.amt,note:b.name,cat:(k=>k==='Other'?catName('Bills'):k)(autoCat(b.name.toLowerCase())),wallet:'Cash',date:c.today,income:false,bill:true,saved:sh.saved});
+    await store.setCfg({...cfg,bills:cfg.bills.map(x=>x.id===b.id?{...x,next,since:idx(c.start,cfg.pay)+1}:x)})})}
+function calLink(b){const d=x=>x.replaceAll('-','');const n=day(b.next);n.setDate(n.getDate()+1);
+  return el('a',{target:'_blank',rel:'noopener',style:'color:var(--accent);font-weight:700',href:'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'Pay '+b.name+' '+rp(b.amt),dates:d(b.next)+'/'+d(iso(n)),recur:'RRULE:FREQ=MONTHLY;INTERVAL='+b.every})},'Add to calendar')}
+function billCard(b,c,full){const sh=share(b,cfg.pay,c);
+  return el('div',{class:'item'},el('div',{class:'row'},el('strong',{},b.name),el('span',{class:'num'},rp(b.amt))),
+    el('div',{class:'mute'+(b.next<=c.today?' bad':'')},dueText(b,c.today)+' ('+shortDate(b.next)+'), every '+(b.every===1?'month':b.every+' months')),
+    el('div',{class:'mute'},sh.now?'Held from this period: '+rp(sh.now):'Nothing held this period'),
+    el('div',{class:'row',style:'justify-content:flex-start;flex-wrap:wrap;margin-top:6px'},confirmBtn('Mark paid',()=>payBill(b,c)),full?el('button',{type:'button',class:'x',onclick:()=>{edit(b.id);$('b-n').scrollIntoView({block:'center'})}},'Edit'):null,full?confirmBtn('Remove',()=>setCfg({bills:cfg.bills.filter(x=>x.id!==b.id)}),'x'):null,full?calLink(b):null))}
+function budgetCommand(text){let m=text.trim().match(/^(\S+)\s+(.+)$/);if(!m||!/^(budget|anggaran)$/.test(fixWord(m[1]))&&!/^budegt$/i.test(m[1]))return null;
+  const out=[];
+  for(let part of m[2].split(/[;\n]|,(?!\d)|\bdan\b|\band\b/i)){part=part.trim();if(!part)continue;let times=0,k;
+    if(k=part.match(/(?:[x×]\s*(\d{1,2})\b|\b(\d{1,2})\s*(?:x\b|kali\b|times\b))/i)){times=+(k[1]||k[2]);part=part.replace(k[0],' ')}
+    const daily=/\b(per hari|sehari|a day|per day|daily)\b|\/(day|hari)\b/i.test(part);if(daily&&!times)times=1;
+    part=part.replace(/\b(per hari|sehari|a day|per day|daily|per makan|per meal|per bulan|sebulan|a month|monthly|per)\b|\/(day|hari|meal|makan|month|bulan)\b/gi,' ');
+    let pct=0,amt=0;if(k=part.match(/(\d{1,3})\s*%/)){pct=+k[1];part=part.replace(k[0],' ')}
+    else{const a=money(part);if(a){amt=a.v;part=part.replace(new RegExp(esc(a.raw),'i'),' ')}else if(k=part.match(/(^|\s)0(\s|$)/))part=part.replace(k[0],' ');else return{err:'Add an amount, e.g. "budget makan 30k x 3".'}}
+    const name=part.replace(/\brp\b|=|:/gi,' ').replace(/\s+/g,' ').trim();
+    if(!name||/^(total|all|semua|bulanan)$/i.test(name))out.push({type:'total',amt,pct});
+    else if(/^(income|pendapatan|pemasukan|penghasilan)$/i.test(name))out.push({type:'income',amt,pct});
+    else{const cat=findCat(name);if(!cat)return{err:'No category called "'+name+'". Type "add category '+name+'" first.'};out.push({type:'cat',cat,amt,pct,times})}}
+  return out.length?{items:out}:null}
+function applyBudget(items){const c={...cfg,cats:{...cfg.cats},daily:{...cfg.daily}},said=[];
+  for(const i of items.filter(i=>i.type!=='cat')){if(i.pct||!i.amt)return note('Give an amount for the total or income, e.g. "budget income 4jt".',true);
+    if(i.type==='total'){c.budget=i.amt;delete c.first;said.push('Monthly budget '+rp(i.amt))}else{c.plan=i.amt;said.push('Income plan '+rp(i.amt))}}
+  for(const i of items.filter(i=>i.type==='cat')){delete c.daily[i.cat];
+    const amt=i.pct?Math.round((c.plan||c.budget)*i.pct/100):i.times?i.amt*i.times*30:i.amt;
+    if(!amt){delete c.cats[i.cat];said.push(i.cat+' budget removed');continue}
+    c.cats[i.cat]=amt;if(i.times)c.daily[i.cat]={per:i.amt,times:i.times};
+    said.push(i.cat+' '+(i.times?rp(i.amt)+' × '+i.times+' a day, about '+rp(amt)+' a month':rp(amt)))}
+  const sum=Object.values(c.cats).reduce((n,v)=>n+v,0),over=sum-c.budget;
+  return save(()=>store.setCfg(c)).then(()=>{if($('msg').className!=='bad')note(said.join('. ')+'.'+(over>0?' Category budgets are '+rp(over)+' above your monthly budget.':''))})}
+function planCard(){const rows=Object.entries(cfg.cats||{}).filter(([k,v])=>v>0&&allCats().includes(k)),sum=rows.reduce((n,x)=>n+x[1],0),inc=cfg.plan||0;
+  return el('form',{class:'card',onsubmit:e=>{e.preventDefault();const a=val('pl');if(!a){note('Enter your monthly income, e.g. 4jt.',true);return}document.activeElement.blur();setCfg({plan:a})}},
+    el('strong',{},'Income plan'),...field('Monthly income','pl',inc||'',{placeholder:'4jt'}),el('p',{},el('button',{class:'go'},'Save income')),
+    ...(inc?[...rows.map(([k,v])=>line(k+' ('+Math.round(v/inc*100)+'%)',rp(v))),line(sum>inc?'Over your income by':'Not assigned yet',rp(Math.abs(inc-sum)))]:[]),
+    el('div',{class:'mute'},'Assign by chat: "budget makan 30k x 3, transport 300k, shopping 10%".'))}
+const HELP=[["Spending", [["coffee 25k gopay", "add spending, with the wallet"], ["bensin 30rb kemarin", "Indonesian and past dates work"], ["kado 50k 3 des", "on a set date"], ["lunch 40k papa", "Dad's money, outside your budget"], ["rename coffee to kopi susu", "rename your latest entry with that name"], ["undo", "remove the last thing you added"], ["cari coffee", "search old entries"]]], ["Check before buying", [["bisa beli 200k?", "see what it does to your daily allowance"], ["can i buy 80k", "same, in English"]]], ["Payday", [["belum gajian, cair 5 jan", "money not in yet, stay on last budget"], ["gaji masuk 4jt", "money is in, start a new period"], ["payday 2", "change your payday date"], ["sisa 500k", "set what you have left now"]]], ["Money you don't touch", [["simpan 500k deposito", "move from this budget, not counted as spending"], ["isi deposito 2jt", "money already there, budget unchanged"], ["ambil 200k deposito", "bring it back into your budget"], ["titipan 300k mama", "holding someone else's money"], ["lunch 40k titipan mama", "spend their money, not yours"]]], ["Budgets", [["budget total 4jt", "monthly budget"], ["budget income 4jt", "income plan"], ["budget makan 30k x 3", "30k per meal, 3 times a day"], ["budget transport 300k, shopping 10%", "several at once"], ["budget shopping 0", "remove a category budget"]]], ["Categories", [["add category skincare", "new category"], ["rename Gifts to Presents", "rename one"], ["delete category church", "delete one, entries move to Other"]]], ["IOUs and split", [["i owe Linda 50k", "you owe someone"], ["Rani owes me 25k due 28 des", "someone owes you, with a due date"], ["Rani paid 10k", "part or full payment"], ["split 150k with Rani, Linda", "even split"], ["ran = rani", "merge a nickname"], ["unmerge ran", "separate them again"]]], ["Bills and events", [["bill data 300k every 3 months last 5 dec", "repeating bill"], ["bill data next 10 jan", "change the next date"], ["event art market 200k", "spending cap for one day"], ["end event", "turn event mode off"]]], ["Trips", [["china mode", "works for all currencies; China uses yuan"], ["japan mode rate 110", "any country: rupiah for 1 unit (110 is an example)"], ["trip bali", "a trip in rupiah"], ["rate 2800", "set rupiah for 1 unit of the trip currency"], ["end trip", "back to normal"]]], ["Recap", [["recap", "weekly and event recap"], ["help", "show this list"]]]];/*endhelp*/
+const fillBox=q=>{$('say').value=q;$('say').oninput();$('say').focus()};
+function helpView(){return[el('h2',{},'What you can type'),el('div',{class:'mute'},'No exact wording needed for spending: a name and an amount is enough. Tap an example to put it in the box, change it, then Add.'),
+  ...HELP.map(([title,rows])=>el('div',{class:'card'},el('strong',{},title),...rows.map(([ex,what])=>el('div',{class:'item'},el('button',{type:'button',onclick:()=>fillBox(ex)},ex),el('div',{class:'mute'},what)))))]}
+const isHelp=t=>/^(help|bantuan|\?|bisa apa( aja)?|what can (u|you) do)\??$/i.test(t.trim());
+// suggestions while typing: matching examples and her own past entries
+function suggest(){const raw=$('say').value.trim().toLowerCase();if(!raw){quick();return}
+  const words=raw.split(/\s+/),first=fixWord(words[0]),q=[first,...words.slice(1)].join(' ');
+  const past=[...new Set([...tx].sort((a,b)=>b.date.localeCompare(a.date)).filter(t=>!t.income&&!t.bill&&!t.yuan&&!t.fx&&!t.trip&&!t.papa).map(t=>t.note.toLowerCase()+' '+(t.amt%1000?t.amt:t.amt/1000+'k')))];
+  const all=[...past,...HELP.flatMap(x=>x[1].map(y=>y[0]))],list=[];
+  for(const test of[x=>x.startsWith(q),x=>x.startsWith(first),x=>first.length>2&&x.split(' ').some(w=>w.startsWith(first))])for(const x of all)if(test(x.toLowerCase())&&x.toLowerCase()!==raw&&!list.includes(x))list.push(x);
+  const money_=money(raw);if(money_&&!list.length&&!/kemarin|kmrn|yesterday/.test(raw))list.push($('say').value.trim()+' kemarin');
+  const hints=money_?[]:intents(raw);const box=$('quick');box.textContent='';for(const x of[...new Set([...hints,...list])].slice(0,4))box.append(el('button',{type:'button',onclick:()=>fillBox(x)},x))}
+function canBuy(text){const m=text.trim().match(/^(?:bisa|boleh|bsa|blh)\s+(?:aku\s+)?(?:beli|jajan)(?:\s+(.*?))?\??$|^(?:can\s+i\s+(?:buy|get|afford))\s+(.+?)\??$/i);if(!m)return null;return parse(m[1]||m[2]||'',new Date())||{}}
+function canBuyAnswer(a){const c=calc(cfg,tx,new Date());if(!a.amt)return'Add a price, e.g. "bisa beli 200k?"';
+  let out;if(a.amt>c.sisa)out='Not within your budget: it is '+rp(a.amt-c.sisa)+' more than what you have left until payday.';
+  else if(a.amt<=c.sisaHari)out='Yes, it fits today. You would still have '+rp(c.sisaHari-a.amt)+' for today.';
+  else{const rest=c.left-1,pool=c.jatah*c.left-c.spentToday;out=rest>0?'It fits your budget, but puts you over today by '+rp(a.amt-Math.max(0,c.sisaHari))+'. Daily allowance from tomorrow: about '+rp(Math.max(0,Math.floor((pool-a.amt)/rest)))+' instead of '+rp(Math.max(0,Math.floor(pool/rest)))+'.':'It fits your budget, but puts you over today. Today is the last day before payday.'}
+  const max=a.cat&&cfg.cats[a.cat];if(max){const used=c.out.filter(t=>t.cat===a.cat).reduce((n,t)=>n+t.amt,0)+a.amt;if(used>max)out+=' It also puts '+a.cat+' over its budget by '+rp(used-max)+'.';else if(used>=max*.8)out+=' '+a.cat+' would be '+Math.round(used/max*100)+'% used.'}
+  return out+' Nothing was added.'}
+function nearly(c){return Object.entries(cfg.cats||{}).filter(([k,v])=>v>0&&allCats().includes(k)).map(([k,max])=>({k,max,used:c.out.filter(t=>t.cat===k).reduce((n,t)=>n+t.amt,0)})).filter(x=>x.used>=x.max*.8)}
+const warnText=x=>x.used>x.max?x.k+' is over budget by '+rp(x.used-x.max):x.k+' is '+Math.round(x.used/x.max*100)+'% used, '+rp(x.max-x.used)+' left';
+function nearlyCard(c){const l=nearly(c);return l.length?el('section',{class:'card'},el('strong',{},'Watch these'),...l.map(x=>el('div',{class:x.used>x.max?'bad':''},warnText(x)))):null}
+function cycleCommand(text){const t=text.trim().replace(/\s+/g,' '),now=new Date(),low=t.toLowerCase();let m;
+  if(m=low.match(/^(?:(?:aku )?(?:belum|blm) gajian|(?:uang|duit|gaji)(?:ku| aku)? (?:belum|blm) (?:turun|masuk|cair)|(?:belum|blm) (?:turun|cair)|not paid yet|money (?:is )?not in(?: yet)?|no money yet)\b(.*)$/)){
+    const rest=m[1];let eta='';const f=findDate(rest,now,false),d=rest.match(/(?:tgl|tanggal|on|until|sampai)\s*(\d{1,2})\b/);
+    if(f&&/[a-z\/]/i.test(f.raw))eta=f.date;else if(d){const x=new Date(now.getFullYear(),now.getMonth(),+d[1]);if(x<=now)x.setMonth(x.getMonth()+1);eta=iso(x)}
+    return{type:'wait',eta}}
+  if(m=low.match(/^(?:(?:i )?(?:just )?(?:got|received) (?:my )?(?:paycheck|salary)|paycheck (?:is )?in|(?:udah|udh|sudah) (?:dapet|dapat) gaji(?:an)?|(?:udah|udh|sudah) gajian|gajian (?:udah |udh |sudah )?(?:turun|masuk|cair)|(?:uang|duit|gaji)(?:ku| aku)? (?:udah |udh |sudah )?(?:turun|masuk|cair)|money(?:'s| is)? in|got paid)\b(.*)$/)){
+    const w=takeDate(m[1],now),a=money(w.rest);return{type:'got',amt:a?a.v:0,date:w.date}}
+  if(m=low.match(/^(?:payday|gajian|(?:tanggal|tgl) gajian)(?: is)? (?:(?:tanggal|tgl) )?(\d{1,2})(?:st|nd|rd|th)?$/))return{type:'pay',pay:+m[1]};
+  if(m=low.match(/^(?:sisa(?: uang| duit| saldo)?(?: aku|ku)?|saldo(?: aku|ku)?|money left|balance) (.+)$/)){const a=money(m[1]);if(a&&m[1].replace(a.raw,'').replace(/rp|sekarang|now|=|:/g,'').trim()==='')return{type:'left',amt:a.v}}
+  return null}
+const cyclePreview=x=>x.type==='wait'?'Money not in yet'+(x.eta?', expected '+shortDate(x.eta):''):x.type==='got'?'Money is in'+(x.amt?': '+rp(x.amt):'')+', '+shortDate(x.date):x.type==='pay'?'Set payday to the '+x.pay:'Money left now: '+rp(x.amt);
+function applyCycle(x){const now=new Date(),c={...cfg},said=m=>save(()=>store.setCfg(c)).then(()=>{if($('msg').className!=='bad')note(m)});
+  if(x.type==='pay'){if(x.pay<1||x.pay>28)return note('Pick a payday from 1 to 28.',true);c.pay=x.pay;delete c.wait;delete c.got;delete c.first;return said('Payday is now the '+x.pay+'. Type "sisa 500k" if the money left needs fixing.')}
+  if(x.type==='wait'){const nat=period(c.pay,now,{}).start,d=day(nat),since=iso(new Date(d.getFullYear(),d.getMonth()-1,c.pay)),eta=x.eta||iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()+7));
+    if(!c.wait){if(Math.round((now-d)/864e5)>20)return note('Your payday is the '+c.pay+', so this period has already started. To move payday, type "payday 2".',true);
+      if(c.first&&c.first.start===nat)c.first={start:since,amt:c.first.amt};delete c.got}
+    c.wait={since:c.wait?c.wait.since:since,eta};return said('Okay, still on last period’s money until '+shortDate(eta)+(x.eta?'':' (a guess, add a date like "belum gajian, cair 5 jan")')+'. Check what you have: type "sisa 500k" to correct it.')}
+  if(x.type==='got'){const nat=period(c.pay,new Date(day(x.date).getTime()+10*864e5),{}).start;
+    c.prev={start:x.date,left:calc(cfg,tx,new Date(day(x.date).getTime()-864e5)).sisa};c.seen=cfg.seen&&cfg.seen===calc(cfg,tx,now).start?x.date:null;c.got={nat,from:x.date};delete c.wait;delete c.first;if(x.amt)c.first={start:x.date,amt:x.amt};
+    return said('New period from '+shortDate(x.date)+' with '+rp(x.amt||c.budget)+'.')}
+  const k=calc(c,tx,now),back=k.inP.filter(t=>t.back).reduce((n,t)=>n+t.amt,0);c.first={start:k.start,amt:x.amt+k.spent-back+k.aside};return said('Money left set to '+rp(x.amt)+'. Bills and events you’re holding come out of it.')}
+function waitCard(c){return cfg.wait?el('section',{class:'card'},el('strong',{},'Waiting for your money'),el('div',{class:'mute'},'Expected '+shortDate(cfg.wait.eta)+'. You are still on last period’s budget.'),el('p',{},el('button',{type:'button',onclick:()=>applyCycle({type:'got',amt:0,date:c.today})},'Money is in'))):null}
+function applyBackup(text,done){let d;try{d=JSON.parse(text);if(!(d.cfg&&d.cfg.budget>0&&Array.isArray(d.tx)))throw 0}catch(e){note('That backup couldn’t be read.',true);return}
+  return save(async()=>{await store.setCfg(d.cfg);for(const t of d.tx)if(/^[a-z0-9]+$/.test(t.id)&&t.amt>0&&/^\d{4}-\d\d-\d\d$/.test(t.date))await store.put(t)}).then(()=>{if($('msg').className!=='bad')note(done)})}
+// own copy only: once a week, a tap on Add also saves a dated backup file
+function autoBackup(){if(!local||!cfg||tx.length<5||Date.now()-(+ls('bk-at')||0)<7*864e5)return;exportData('daily-allowance-backup-'+iso(new Date())+'.json',true)}
+async function exportData(name,auto){const data=JSON.stringify({cfg,tx}),filename=typeof name==='string'?name:'daily-allowance-data.json';
+  try{if(window.claude){if(!downloads)return note('Saving files isn’t available in this view.',true);await downloads.save({filename,data})}
+    else{const a=el('a',{href:URL.createObjectURL(new Blob([data],{type:'application/json'})),download:filename});a.click()}
+    ls('bk-at',String(Date.now()));if(auto===true)setTimeout(()=>$('msg').append(' Weekly backup saved to your Downloads.'),600);else note('Data file saved. Put it in Google Drive to open it on the other app.')}catch(e){note('The file wasn’t saved.',true)}}
+// entries logged elsewhere: Google Sheets, Excel or CSV
+let sheet=null;
+const COLS={date:/^(date|tanggal|tgl|waktu)/,amt:/^(amount|jumlah|nominal|harga|total|pengeluaran|biaya|price|cost)/,note:/^(name|nama|item|keterangan|description|deskripsi|note|catatan|what|transaksi)/,cat:/^(category|categori|kategori)/,wallet:/^(wallet|dompet|payment|metode|bayar|account|akun)/,type:/^(type|tipe|jenis)/,dad:/^paid by dad/,trip:/^trip/};
+function cellDate(v){if(v instanceof Date){const d=new Date(v.getTime()+432e5);return iso(d)}
+  const t=String(v).trim();let m,y,mo,d;if(m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))[y,mo,d]=[+m[1],+m[2],+m[3]];
+  else if(m=t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2}|\d{4})\b/))[d,mo,y]=[+m[1],+m[2],+m[3]<100?2000+ +m[3]:+m[3]];
+  else{const f=t&&findDate(t,new Date(),true);return f&&/[a-z]/i.test(f.raw)?f.date:''}
+  const x=new Date(y,mo-1,d);return x.getMonth()===mo-1&&x.getDate()===d?iso(x):''}
+const seen=()=>{const have={};for(const t of tx){const k=t.date+'|'+t.note.toLowerCase()+'|'+t.amt;have[k]=(have[k]||0)+1}return have};
+// any notes, one entry per line, with or without a date
+function readLines(lines){const have=seen(),add=[];let dup=0,bad=0,last='';
+  for(let line_ of lines.slice(0,2000)){line_=line_.replace(/^\s*(?:[-*•]|\d+[.)])\s+/,'').trim();if(!line_||/^```/.test(line_))continue;
+    const m=line_.match(/(?:^|\s)(\d{4}-\d\d-\d\d|\d{1,2}[\/.-]\d{1,2}[\/.-](?:\d{4}|\d\d))(?=$|\s|:)/),dated=m?cellDate(m[1]):'';if(m)line_=line_.replace(m[1],' ').replace(/^\s*[:,-]\s*/,'').trim();
+    if(!line_){if(dated)last=dated;continue}
+    const p=parse(line_,new Date());if(!p||p.noRate){if(dated)last=dated;bad++;continue}
+    const today=iso(new Date()),t={...p,date:dated||(p.date!==today?p.date:last||today)};
+    const k=t.date+'|'+t.note.toLowerCase()+'|'+t.amt;if(have[k]>0){have[k]--;dup++;continue}add.push(t)}
+  return add.length||dup?{add,dup,bad}:null}
+const CONVERT='Turn my spending records below into CSV with exactly this header: Date,Name,Amount,Category,Wallet,Type\n- Date as YYYY-MM-DD\n- Amount in rupiah, digits only (25k = 25000)\n- Type is Spending or Money in\n- Category and Wallet may be empty\n- Put quotes around any value that contains a comma\n- Do not invent or guess entries. List anything unreadable after the CSV.\nReply with the CSV in one code block.\n\nMy records:\n';
+async function openText(text){if(!text.trim())return note('Paste your records first.',true);
+  const body=(text.match(/```[a-z]*\n([\s\S]*?)```/)||[0,text])[1].trim();
+  try{let out=null;if(/(date|tanggal|tgl).*[,;\t].*/i.test(body.split('\n')[0])){if(!window.XLSX)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+      const wb=XLSX.read(body,{type:'string',raw:true});out=readRows(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''}))}
+    else out=readLines(body.split('\n'));
+    if(!out)return note('I found no entries there. Each line needs a name and an amount.',true);sheet=out;note('');render();const card=$('sheetcard');if(card)card.scrollIntoView({block:'center'})}
+  catch(e){note('That text couldn’t be read.',true)}}
+function readRows(rows){let head=-1,col={};
+  for(let i=0;i<Math.min(10,rows.length)&&head<0;i++){const c={};rows[i].forEach((v,j)=>{const h=String(v).trim().toLowerCase();for(const k in COLS)if(!(k in c)&&COLS[k].test(h))c[k]=j});if('date' in c&&'amt' in c){head=i;col=c}}
+  if(head<0)return readLines(rows.map(x=>x.map(v=>v instanceof Date?cellDate(v).split('-').reverse().join('/'):String(v).trim()).filter(Boolean).join(' ')));const have={};for(const t of tx){const k=t.date+'|'+t.note.toLowerCase()+'|'+t.amt;have[k]=(have[k]||0)+1}
+  const add=[];let dup=0,bad=0;
+  for(const row of rows.slice(head+1,head+2001)){const get=k=>k in col?row[col[k]]:'';if(row.every(v=>v===''))continue;
+    const date=cellDate(get('date')),raw=get('amt'),a=typeof raw==='number'?Math.round(Math.abs(raw)):(money(String(raw))||{}).v;
+    if(!date||!a||String(get('trip')).trim()){bad++;continue}
+    const note_=String(get('note')).trim().slice(0,40)||'Imported',type=String(get('type')).toLowerCase(),income=/money in|income|masuk|pemasukan|paid back/.test(type),c=String(get('cat')).trim(),w=String(get('wallet')).trim();
+    const k=date+'|'+note_.toLowerCase()+'|'+a;if(have[k]>0){have[k]--;dup++;continue}
+    add.push({note:note_,amt:a,date,cat:income?'Income':(c&&findCat(c))||autoCat((c+' '+note_).toLowerCase()),wallet:WALLETS[w.toLowerCase()]||w.slice(0,20)||'Cash',...(income?{income:true}:{}),...(/paid back/.test(type)?{back:true}:{}),...(/^(yes|ya)$/i.test(String(get('dad')))?{papa:true}:{})})}
+  return{add,dup,bad}}
+async function openSheet(file){try{if(!window.XLSX)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+    const csv=/\.(csv|txt)$/i.test(file.name),wb=csv?XLSX.read(await file.text(),{type:'string',raw:true}):XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
+    const out=readRows(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''}));
+    if(!out)return note('I couldn’t find the columns. The first row needs at least "Date" and "Amount".',true);
+    sheet=out;note('');render();const card=$('sheetcard');if(card)card.scrollIntoView({block:'center'})}
+  catch(e){note('That file couldn’t be read. Use .xlsx or .csv.',true)}}
+async function addSheet(){const rows=sheet.add;sheet=null;const ids=rows.map(()=>uid());note('Adding…');
+  await save(async()=>{for(let i=0;i<rows.length;i++)await store.put({id:ids[i],...rows[i]});await store.setCfg({...cfg,...remember(ids,[],[],rows.length+' imported entries')})});
+  if($('msg').className!=='bad'){note(rows.length+' entries added.');undoButton()}}
+function sheetCard(){if(!cfg)return null;const input=el('input',{type:'file',id:'sht',accept:'.xlsx,.xls,.csv,.txt,.tsv',hidden:'',onchange:e=>{const f=e.target.files[0];e.target.value='';if(f)openSheet(f)}});
+  return el('div',{class:'card',id:'sheetcard'},el('h2',{},'Import old entries'),el('p',{class:'mute'},'Choose an Excel, CSV or text file, or paste your notes. Dates like 31/12/2026 are read as day/month.'),
+    ...(sheet?[el('div',{},sheet.add.length+' to add, '+sheet.dup+' already here, '+sheet.bad+' skipped.'),...sheet.add.slice(0,5).map(t=>line(shortDate(t.date)+' '+t.note+' ('+t.cat+')',rp(t.amt))),
+      el('p',{class:'row',style:'justify-content:flex-start'},sheet.add.length?el('button',{type:'button',class:'go',onclick:addSheet},'Add '+sheet.add.length+' entries'):null,el('button',{type:'button',onclick:()=>{sheet=null;render()}},'Cancel'))]
+    :[el('p',{},el('button',{type:'button',onclick:()=>input.click()},'Choose file')),el('textarea',{id:'paste',rows:4,'aria-label':'Paste records',placeholder:'31/12/2026 kopi 25k\nbensin 30rb kemarin'}),el('p',{},el('button',{type:'button',onclick:()=>openText($('paste').value)},'Read pasted text')),
+      el('p',{class:'mute'},'Photo, PDF or messy notes? Copy the converter prompt, give it to any AI with your records, then paste its answer above.'),
+      el('p',{},el('button',{type:'button',onclick:async()=>{try{await navigator.clipboard.writeText(CONVERT);note('Prompt copied. Paste it into an AI, then add your records.')}catch(e){$('paste').value=CONVERT;$('paste').select();note('Copy the selected text.')}}},'Copy converter prompt'))]),input)}
+function fileCard(){const input=el('input',{type:'file',id:'imp',accept:'.json,application/json',hidden:'',onchange:e=>{const f=e.target.files[0];if(f)f.text().then(t=>applyBackup(t,'Data imported.'));e.target.value=''}});
+  return el('div',{class:'card'},el('h2',{},'Move data between apps'),el('p',{class:'mute'},'Export a file, save it to Google Drive, then import it in the other app. Importing takes that file’s budget, IOUs and bills and adds its entries.'),
+    el('p',{class:'row',style:'justify-content:flex-start'},cfg?el('button',{type:'button',class:'go',onclick:()=>exportData()},'Export data'):null,el('button',{type:'button',onclick:()=>input.click()},'Import data')),input)}
+const balance=x=>x.log.reduce((n,e)=>n+e.v,0),held_=x=>/^titipan\b/i.test(x.name),cap=x=>x&&x[0].toUpperCase()+x.slice(1);
+const pocket=name=>(cfg.pockets||[]).find(x=>x.name.toLowerCase()===name.toLowerCase());
+function pocketCommand(text){const t=text.trim().replace(/\s+/g,' '),now=new Date();let m,type;
+  if(m=t.match(/^(?:simpan(?:in)?|nabung|tabung|keep|save|pindah(?:in)?) (.+)$/i))type='keep';
+  else if(m=t.match(/^deposito (.+)$/i)){type='keep';m=[t,m[1]+' deposito']}
+  else if(m=t.match(/^(?:ambil|tarik|take|withdraw) (.+)$/i))type='take';
+  else if(m=t.match(/^(?:titipan|titip) (.+)$/i))type='hold';
+  else if(m=t.match(/^(?:isi(?:in)?) (.+)$/i))type='fill';
+  if(type){const w=takeDate(m[1],now),a=money(w.rest);if(!a)return null;
+    let name=w.rest.replace(new RegExp(esc(a.raw),'i'),' ').replace(/\brp\b/gi,' ').replace(/\s+/g,' ').trim().replace(/^(?:(?:to|ke|in|di|into|from|dari|buat) )+/i,'').slice(0,30);
+    if(type==='hold')name=('titipan '+name.replace(/^titipan ?/i,'')).trim();
+    if(!name)return null;return{type,name:cap(name),amt:a.v,date:w.date}}
+  for(const x of[...(cfg.pockets||[])].sort((a,b)=>b.name.length-a.name.length)){
+    const re=new RegExp(' (?:(?:pakai|pake|dari|from|using) (?:(?:duit|uang) )?'+(held_(x)?')?':')')+esc(x.name)+'(?= |$)','i');
+    if(!re.test(t))continue;const w=takeDate(t.replace(re,''),now),a=money(w.rest);if(!a)return null;
+    return{type:'spend',name:x.name,amt:a.v,date:w.date,note:cap(w.rest.replace(new RegExp(esc(a.raw),'i'),' ').replace(/\s+/g,' ').trim())||'Spending'}}
+  return null}
+const pocketPreview=k=>({keep:'Set aside '+rp(k.amt)+' in '+k.name,take:'Take '+rp(k.amt)+' from '+k.name,hold:'Hold '+rp(k.amt)+' as '+k.name+' (not your money)',fill:'Add '+rp(k.amt)+' already in '+k.name,spend:k.note+' '+rp(k.amt)+' from '+k.name+', outside your budget'})[k.type];
+function applyPocket(k){const old=pocket(k.name),x=old||{id:uid(),name:k.name,log:[]},out=k.type==='take'||k.type==='spend';
+  if(out&&!old)return note('There is no pocket called "'+k.name+'" yet.',true);
+  if(out&&k.amt>balance(x))return note(x.name+' only has '+rp(balance(x))+'.',true);
+  const mine=!held_(x)&&(k.type==='keep'||k.type==='take'),entry={id:uid(),d:k.date,v:out?-k.amt:k.amt,b:mine?1:0,n:k.note||{keep:'Set aside',take:'Taken out',hold:'Received',fill:'Already there'}[k.type]};
+  const next={...x,log:[...x.log,entry]};
+  return setCfg({pockets:[...(cfg.pockets||[]).filter(y=>y.id!==x.id),next],...remember([],[],[],x.name+' '+rp(k.amt),[entry.id])}).then(()=>{if($('msg').className==='bad')return;
+    const bal=' '+x.name+' now has '+rp(balance(next))+'.';
+    note((mine?(out?'Back in your budget: '+rp(k.amt)+'.':rp(k.amt)+' set aside from your budget, not counted as spending.'):(out?k.note+' '+rp(k.amt)+' taken from '+x.name+', not your spending.':rp(k.amt)+' recorded. Your budget is unchanged.'))+bal);undoButton()})}
+function pocketView(){const list=cfg.pockets||[];
+  return[el('h2',{},'Pockets'),...(list.length?list.map(x=>el('div',{class:'card'},line(x.name,rp(balance(x))),el('div',{class:'mute'},held_(x)?'Held for someone else, not your money':'Set aside, not for daily spending'),
+    ...[...x.log].reverse().slice(0,8).map(e=>el('div',{class:'item row'},el('span',{},e.n+', '+shortDate(e.d)),el('span',{class:'num'},(e.v>0?'+':'')+rp(e.v)),confirmBtn('×',()=>setCfg({pockets:list.map(y=>y.id===x.id?{...y,log:y.log.filter(z=>z.id!==e.id)}:y)}),'x'))),
+    el('p',{},confirmBtn('Delete pocket',()=>setCfg({pockets:list.filter(y=>y.id!==x.id)}),'x')))):[el('div',{class:'card mute'},'Money you don’t want to touch, or are holding for someone. Type "simpan 500k deposito" or "titipan 300k mama".')])]}
+function newPeriodCard(c){if(cfg.wait||cfg.seen===c.start||(day(c.today)-day(c.start))/864e5>7||!tx.some(t=>t.date<c.start))return null;
+  const left=cfg.prev&&cfg.prev.start===c.start?cfg.prev.left:calc({...cfg,wait:null,got:null},tx,new Date(day(c.start).getTime()-864e5)).sisa;
+  const cats=Object.entries(cfg.cats||{}).filter(([k,v])=>v>0&&allCats().includes(k)),free=c.budget-c.reserved-c.aside-cats.reduce((n,x)=>n+x[1],0);
+  const names=[...new Set(['Deposito',...(cfg.pockets||[]).filter(x=>!held_(x)).map(x=>x.name)])],goalsList=cfg.goals||[];
+  const move=e=>{e.preventDefault();const a=val('lo-a'),to=$('lo-t').value;if(!a)return note('Enter how much is left.',true);document.activeElement.blur();
+    if(to[0]==='g')return setCfg({seen:c.start,goals:goalsList.map((g,i)=>'g'+i===to?{...g,saved:g.saved+a}:g)}).then(()=>note(rp(a)+' added to your savings goal.'));
+    const name=to.slice(1),x=pocket(name)||{id:uid(),name,log:[]};return setCfg({seen:c.start,pockets:[...(cfg.pockets||[]).filter(y=>y.id!==x.id),{...x,log:[...x.log,{id:uid(),d:c.today,v:a,b:0,n:'Leftover'}]}]}).then(()=>note(rp(a)+' leftover kept in '+name+'.'))};
+  return el('section',{class:'card'},el('strong',{},'New period'),
+    left>0?el('form',{onsubmit:move},el('div',{class:'mute'},'About '+rp(left)+' was left last time. Check your real balance, then move it.'),...field('Leftover','lo-a',left),
+      el('select',{id:'lo-t','aria-label':'Move leftover to'},...names.map(n=>el('option',{value:'p'+n},n)),...goalsList.map((g,i)=>el('option',{value:'g'+i},'Goal: '+g.name))),el('p',{},el('button',{class:'go'},'Move leftover'))):null,
+    el('div',{class:'mute'},'Where this period’s money goes'),line('This period',rp(c.budget)),c.reserved?line('Bills and events held',rp(c.reserved)):null,c.aside?line('Moved to pockets',rp(c.aside)):null,...cats.map(([k,v])=>line(k,rp(v))),line(free<0?'Over by':'Free for everything else',rp(Math.abs(free))),
+    el('p',{},el('button',{type:'button',onclick:()=>setCfg({seen:c.start})},'Done')))}
+function streak(c){const dates=tx.filter(t=>!t.income&&!t.trip&&!t.papa).map(t=>t.date).sort();if(!dates.length||(day(c.today)-day(dates[dates.length-1]))/864e5>1)return 0;
+  const from=dates[0]>c.start?dates[0]:c.start;let n=0;
+  for(let d=day(c.today);iso(d)>=from;d.setDate(d.getDate()-1)){const day_=iso(d),k=calc(cfg,tx.filter(t=>t.date<=day_),new Date(d));if(k.spentToday>k.jatah)break;n++}
+  return n}
+function payLink(){const now=new Date(),d=new Date(now.getFullYear(),now.getMonth(),cfg.pay);if(d<=now)d.setMonth(d.getMonth()+1);const f=x=>iso(x).replace(/-/g,''),n=new Date(d);n.setDate(n.getDate()+1);
+  return el('a',{target:'_blank',rel:'noopener',style:'color:var(--accent);font-weight:700',href:'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'Payday: log it in Daily Allowance',details:'Type "gaji masuk" and add anything you missed from blu.',dates:f(d)+'/'+f(n),recur:'RRULE:FREQ=MONTHLY'})},'Add payday reminder to calendar')}
+function missedCard(c){const last=tx.map(t=>t.date).filter(d=>d<=c.today).sort().pop();if(!last||(day(c.today)-day(last))/864e5<2)return null;
+  return el('section',{class:'card'},el('strong',{},'Anything missing?'),el('div',{class:'mute'},'Nothing logged since '+shortDate(last)+'. Check blu and add what you missed, e.g. "lunch 25k kemarin blu".'))}
+// plain sentences that are not in the guide: offer the closest commands
+const INTENTS=[[/gaji|paycheck|salary|got paid|(duit|uang).*(masuk|turun|cair)/,['gaji masuk 4jt','belum gajian, cair 5 jan']],
+ [/titip|mama|papa|parent|ortu|not my money|bukan (duit|uang)/,['titipan 300k mama','lunch 40k titipan mama','lunch 40k papa']],
+ [/deposito|simpan|nabung|tabung|keep|save|jangan.*(pakai|pake|sentuh)|touch/,['simpan 500k deposito','isi deposito 2jt','ambil 200k deposito']],
+ [/sisa|saldo|balance|left|tinggal/,['sisa 500k']],[/lupa|salah|wrong|oops|hapus|batal/,['undo','cari coffee']],
+ [/utang|hutang|pinjam|owe|borrow|lend/,['i owe Linda 50k','Rani owes me 25k']],[/bill|tagihan|langganan|subscri/,['bill data 300k every 3 months last 5 dec']],
+ [/trip|abroad|luar negeri|yuan|yen/,['china mode','japan mode rate 110']],[/split|patungan|bagi/,['split 150k with Rani, Linda']],[/beli|buy|afford|boleh/,['bisa beli 200k?']],[/budget|anggaran/,['budget makan 30k x 3','budget total 4jt']]];
+const intents=t=>[...new Set(INTENTS.filter(x=>x[0].test(t.toLowerCase())).flatMap(x=>x[1]))].slice(0,4);
+function sideCards(c){return Object.entries(cfg.cats||{}).filter(([k,max])=>max>0&&allCats().includes(k)).map(([k,max])=>{
+  const list=c.out.filter(t=>t.cat===k),before=total(list.filter(t=>t.date<c.today)),now_=total(list.filter(t=>t.date>=c.today));
+  const meal=(cfg.daily||{})[k];
+  if(meal){const perDay=meal.per*meal.times,todayLeft=perDay-now_;
+    return el('section',{class:'card'},el('strong',{},k+' budget'),line(todayLeft<0?'Over today by':'Left for today',rp(Math.abs(todayLeft))),bar(now_,perDay),
+      el('div',{class:'mute'},rp(meal.per)+' × '+meal.times+' a day. Needed until payday: '+rp(Math.max(0,todayLeft)+perDay*(c.left-1))+'.'))}
+  const day_=Math.max(0,Math.floor((max-before)/c.left)),left=max-before-now_,todayLeft=day_-now_;
+  return el('section',{class:'card'},el('strong',{},k+' budget'),
+    line(todayLeft<0?'Over today by':'Left for today',rp(Math.abs(todayLeft))),line(left<0?'Over this period by':'Left this period',rp(Math.abs(left))),bar(before+now_,max))})}
+function eventCard(c){const e=cfg.event;if(!e||e.date<c.today)return null;const used=tx.filter(t=>t.ev===e.id).reduce((n,t)=>n+t.amt,0),live=e.date===c.today;
+  return el('section',{class:'card'},el('div',{class:'row'},el('strong',{},(live?'Event mode: ':'Planned: ')+e.name),confirmBtn(live?'End':'Cancel',()=>setCfg({event:null}),'x')),
+    el('div',{class:'row'},el('span',{},live?(used>e.cap?'Over the cap by':'Left to spend'):'Cap, on '+shortDate(e.date)),el('span',{class:'num'+(used>e.cap?' bad':'')},rp(Math.abs(e.cap-used)))),bar(used,e.cap),
+    live?el('div',{class:'mute'},'Everything you add today counts toward this cap, not your daily allowance.'):null)}
+const remember=(tx_,owed,debts,label,pk=[])=>({last:{tx:tx_,owed,debts,label,pk}});
+async function undoLast(){const l=cfg.last;if(!l)return note('Nothing to undo.',true);
+  await save(async()=>{for(const id of l.tx)await store.del(id);
+    await store.setCfg({...cfg,owed:(cfg.owed||[]).filter(x=>!l.owed.includes(x.id)),debts:(cfg.debts||[]).filter(x=>!l.debts.includes(x.id)),pockets:(cfg.pockets||[]).map(x=>({...x,log:x.log.filter(e=>!(l.pk||[]).includes(e.id))})),last:null})});
+  if($('msg').className!=='bad')note('Removed: '+l.label+'.')}
+function undoButton(){$('msg').append(' ',el('button',{type:'button',class:'x',onclick:undoLast},'Undo'))}
+const tripNow=()=>cfg.trip?{trip:cfg.trip.id}:{};
+const tagFor=p=>{const tr=cfg.trip,e=cfg.event;return tr&&p.date>=tr.start?{trip:tr.id}:e&&e.date===p.date?{ev:e.id}:{}};
+function addOwed(name,amt,date,due){const id=uid();return setCfg({owed:[...(cfg.owed||[]),{id,name:name.slice(0,30),amt,date:date||iso(new Date()),...(due?{due}:{}),...tripNow()}],...remember([],[id],[],name+' owes you '+rp(amt))})}
+function addDebt(name,amt,date,due){const id=uid();return setCfg({debts:[...(cfg.debts||[]),{id,name:name.slice(0,30),amt,date:date||iso(new Date()),...(due?{due}:{}),...tripNow()}],...remember([],[],[id],'you owe '+name+' '+rp(amt))})}
+// pays one or more IOUs, oldest first; whatever is left stays on the list
+function payOff(key,items,amt,c){let left=amt;const list=[...(cfg[key]||[])],entries=[];
+  for(const o of [...items].sort((a,b)=>(a.date||'').localeCompare(b.date||''))){const part=Math.min(left,o.amt);if(part<=0)break;left-=part;
+    const i=list.findIndex(x=>x.id===o.id);if(i<0)continue;if(part>=o.amt)list.splice(i,1);else list[i]={...o,amt:o.amt-part,paid:(o.paid||0)+part};
+    entries.push(key==='owed'?{id:uid(),amt:part,note:o.name+' paid back',cat:'Other',wallet:'Cash',date:c.today,income:true,back:true,...(o.trip?{trip:o.trip}:{})}
+      :{id:uid(),amt:part,note:'Paid '+o.name,cat:'Other',wallet:'Cash',date:c.today,income:false,...(o.trip?{trip:o.trip}:tagFor({date:c.today}))})}
+  return{list,entries}}
+function pay(changes,c,msg){editing=null;document.activeElement.blur();
+  return save(async()=>{const patch={};for(const[key,items,amt]of changes){const x=payOff(key,items,amt,c);patch[key]=x.list;for(const e of x.entries)await store.put(e)}
+    await store.setCfg({...cfg,...patch,last:null})}).then(()=>{if(msg&&$('msg').className!=='bad')note(msg)})}
+const person=n=>{const m=(cfg&&cfg.same)||{},k=n.toLowerCase();return Object.hasOwn(m,k)?m[k]:n};
+const sameName=(list,name)=>(list||[]).filter(o=>person(o.name).toLowerCase()===person(name).toLowerCase());
+const everyName=()=>{const m=new Map();for(const o of[...(cfg.owed||[]),...(cfg.debts||[])])m.set(person(o.name).toLowerCase(),person(o.name));for(const v of Object.values(cfg.same||{}))m.set(v.toLowerCase(),v);return[...m.values()].sort((a,b)=>a.localeCompare(b))};
+function mergeNames(nick,main){nick=nick.trim().slice(0,30);main=person(main.trim().slice(0,30));
+  if(!nick||!main||main.startsWith('__')||nick.startsWith('__'))return note('Type both names.',true);
+  const old=person(nick);if(old.toLowerCase()===main.toLowerCase())return note('Those are already the same person.',true);
+  const same={...cfg.same};for(const[k,v]of Object.entries(same))if(v.toLowerCase()===old.toLowerCase())same[k]=main;
+  same[old.toLowerCase()]=main;same[nick.toLowerCase()]=main;delete same[main.toLowerCase()];
+  return setCfg({same}).then(()=>note(nick+' and '+main+' now count as one person.'))}
+function unmerge(nick){const same={...cfg.same};delete same[nick.toLowerCase()];return setCfg({same}).then(()=>note(nick+' is a separate person again.'))}
+function peopleCard(){const names=everyName(),al=Object.entries(cfg.same||{});if(names.length<2&&!al.length)return[];
+  const pick=(id,label)=>el('select',{id,'aria-label':label},el('option',{value:''},label),...names.map(n=>el('option',{value:n},n)));
+  return[el('h2',{},'Nicknames'),el('div',{class:'card'},...al.map(([nick,main])=>el('div',{class:'item row'},el('span',{},nick+' = '+main),el('button',{type:'button',class:'x',onclick:()=>unmerge(nick)},'Unmerge'))),
+    el('form',{class:'item',onsubmit:e=>{e.preventDefault();mergeNames($('m-a').value,$('m-b').value)}},el('div',{class:'mute'},'Same person under two names? Merge them. Different people stay separate.'),pick('m-a','This name'),el('div',{class:'mute'},'is the same person as'),pick('m-b','Main name'),el('p',{},el('button',{class:'go'},'Merge'))))]}
+function nameCommand(text){const t=text.trim();let m;
+  if(m=t.match(/^(?:unmerge|pisah(?:in)?)\s+(.{1,30})$/i))return{off:m[1].trim()};
+  if(m=t.match(/^(?:merge|gabung(?:in)?)\s+(.{1,30}?)\s+(?:with|and|into|sama|ke|=)\s+(.{1,30})$/i)||t.match(/^([^=\d]{1,30}?)\s*=\s*([^=\d]{1,30})$/))return{nick:m[1],main:m[2]};
+  return null}
+const total=l=>l.reduce((n,o)=>n+o.amt,0);
+function remind(name,amt,since){const msg='Haii '+name+', mau ingetin yaa, masih ada '+rp(amt)+(since?' (dari '+day(since).toLocaleDateString('id-ID',{day:'numeric',month:'short'})+')':'')+'. Makasih!';
+  navigator.clipboard.writeText(msg).then(()=>note('Reminder copied. Paste it into WhatsApp.')).catch(()=>{note(msg);scrollTo(0,0)})}
+function netCard(c){const names=new Map();for(const o of[...(cfg.owed||[]),...(cfg.debts||[])])names.set(person(o.name).toLowerCase(),person(o.name));
+  const rows=[...names.values()].map(n=>({n,o:sameName(cfg.owed,n),d:sameName(cfg.debts,n)})).filter(x=>x.o.length+x.d.length>1);
+  if(!rows.length)return[];
+  return[el('h2',{},'Net per person'),el('div',{class:'card'},...rows.map(x=>{const net=total(x.o)-total(x.d),oldest=x.o.map(o=>o.date).filter(Boolean).sort()[0];
+    return el('div',{class:'item'},line(net>0?x.n+' owes you':net<0?'You owe '+x.n:'Even with '+x.n,rp(Math.abs(net))),
+      x.d.length&&x.o.length?el('div',{class:'mute'},'They owe '+rp(total(x.o))+', you owe '+rp(total(x.d))):null,
+      el('div',{class:'row',style:'justify-content:flex-start;margin-top:6px'},x.d.length&&x.o.length?confirmBtn('Settle all',()=>pay([['owed',x.o,total(x.o)],['debts',x.d,total(x.d)]],c,'Settled with '+x.n+'.')):null,
+        net>0?el('button',{type:'button',onclick:()=>remind(x.n,net,oldest)},'Copy reminder'):null))}))]}
+const dueSoon=c=>[...(cfg.owed||[]).map(o=>({o,who:o.name+' owes you'})),...(cfg.debts||[]).map(o=>({o,who:'You owe '+o.name}))].filter(x=>x.o.due&&(day(x.o.due)-day(c.today))/864e5<=7).sort((a,b)=>a.o.due.localeCompare(b.o.due));
+function dueCard(c){const l=dueSoon(c);return l.length?el('section',{class:'card'},el('strong',{},'IOUs due soon'),...l.map(x=>el('div',{class:'item'},line(x.who,rp(x.o.amt)),el('div',{class:'mute'+(x.o.due<=c.today?' bad':'')},dueText({next:x.o.due},c.today)+' ('+shortDate(x.o.due)+')')))):null}
+function takeDue(text,now){const m=text.match(/\s*\b(?:due|deadline|jatuh tempo)\s+(?:(?:on|tgl|tanggal)\s+)?(.+)$/i);if(!m)return{rest:text,due:null};
+  let f=findDate(m[1],now,false);const n=m[1].match(/^(\d{1,2})$/);
+  if(!f&&n){const d=new Date(now.getFullYear(),now.getMonth(),+n[1]);if(+n[1]<now.getDate())d.setMonth(d.getMonth()+1);f={date:iso(d)}}
+  return f?{rest:text.slice(0,m.index),due:f.date}:{rest:text,due:null}}
+function payCommand(text){const t=text.trim();let m;
+  if(m=t.match(/^(?:i|aku|gue|gw|saya)?\s*(?:paid|bayar)\s+(?:(?:to|ke)\s+)?([^\d]{1,30}?)\s+(\d.*)$/i)){const l=sameName(cfg.debts,m[1].trim());if(l.length)return{key:'debts',items:l,amount:m[2],name:l[0].name}}
+  if(m=t.match(/^([^\d]{1,30}?)\s+(?:paid|bayar|udah bayar|sudah bayar)(?:\s+me)?\s+(\d.*)$/i)){const l=sameName(cfg.owed,m[1].trim());if(l.length)return{key:'owed',items:l,amount:m[2],name:l[0].name}}
+  return null}
+// export
+const loadScript=src=>new Promise((ok,bad)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=bad;document.head.append(x)});
+let downloads=null;
+async function exportExcel(){try{if(!window.XLSX)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+    const wb=XLSX.utils.book_new(),add=(n,rows)=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=rows[0].map(()=>({wch:18}));XLSX.utils.book_append_sheet(wb,ws,n)};
+    add('Entries',[['Date','Name','Category','Wallet','Type','Amount (Rp)','Foreign','Paid by Dad','Trip'],...tx.filter(inRange).sort((a,b)=>a.date.localeCompare(b.date)).map(t=>[t.date,t.note,t.cat,t.wallet,t.income?(t.back?'Paid back':'Money in'):'Spending',t.amt,fxLabel(t),t.papa?'Yes':'',t.trip?((cfg.trips||[]).find(x=>x.id===t.trip)||{}).name||'Yes':''])]);
+    add('IOUs',[['Who','Direction','Still owed (Rp)','Paid so far (Rp)','Date','Due'],...[['owed','Owes me'],['debts','I owe']].flatMap(([k,d])=>(cfg[k]||[]).map(o=>[o.name,d,o.amt,o.paid||0,o.date||'',o.due||'']))]);
+    add('Bills',[['Name','Amount (Rp)','Every (months)','Next due'],...(cfg.bills||[]).map(b=>[b.name,b.amt,b.every,b.next])]);
+    add('Pockets',[['Pocket','Date','What','Amount (Rp)'],...(cfg.pockets||[]).flatMap(x=>x.log.map(e=>[x.name,e.d,e.n,e.v]))]);
+    add('Savings',[['Goal','Saved (Rp)','Target (Rp)'],...(cfg.goals||[]).map(g=>[g.name,g.saved,g.target])]);
+    const data=XLSX.write(wb,{type:'array',bookType:'xlsx'}),filename='daily-allowance-'+iso(new Date())+'.xlsx';
+    if(window.claude){if(!downloads)return note('Saving files isn’t available in this view.',true);await downloads.save({filename,data})}
+    else{const a=el('a',{href:URL.createObjectURL(new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),download:filename});a.click()}
+    note('Excel file ready.')}catch(e){note(e&&e.code==='declined'?'Export cancelled.':'Couldn’t export. Check your connection and try again.',true)}}
+// backup reminder and Drive sync, only for the self-hosted copy
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+let local=false,token=null,tokenEnd=0,syncing=false,syncTimer=null;
+const FILE='daily-allowance-data.json',getGone=()=>{try{return JSON.parse(ls('gone'))||{}}catch(e){return{}}};
+function mergeData(mine,theirs,firstTime){const gone={...(theirs.gone||{})};for(const[k,v]of Object.entries(mine.gone||{}))gone[k]=Math.max(v,gone[k]||0);
+  const map=new Map();for(const t of[...(theirs.tx||[]),...mine.tx]){const o=map.get(t.id);if(!o||(t.u||0)>=(o.u||0))map.set(t.id,t)}
+  const out=[...map.values()].filter(t=>!(gone[t.id]>=(t.u||0)));
+  const a=mine.cfg,b=theirs.cfg;let c=a||b;
+  if(a&&b){const win=!firstTime&&(a.u||0)>=(b.u||0)?a:b,lose=win===a?b:a;c={...lose,...win};
+    for(const k of['owed','debts','bills']){const m=new Map();for(const x of[...(lose[k]||[]),...(win[k]||[])])m.set(x.id,x);c[k]=[...m.values()].filter(x=>!gone[x.id])}}
+  return{cfg:c,tx:out,gone}}
+async function drive(url,opt={}){const res=await fetch('https://www.googleapis.com/'+url,{...opt,headers:{Authorization:'Bearer '+token,...(opt.body?{'Content-Type':'application/json'}:{})}});if(!res.ok){if(res.status===401)token=null;throw Error(res.status)}return res}
+async function syncDrive(){if(syncing||!token||Date.now()>tokenEnd)return;syncing=true;
+  try{const found=(await(await drive("drive/v3/files?fields=files(id)&orderBy=modifiedTime desc&q="+encodeURIComponent("name='"+FILE+"' and trashed=false"))).json()).files[0];
+    let id=found&&found.id;const remote=id?await(await drive('drive/v3/files/'+id+'?alt=media')).json().catch(()=>({})):{};
+    const m=mergeData({cfg,tx,gone:getGone()},remote,!ls('synced'));cfg=m.cfg;tx=m.tx;
+    localStorage.setItem('jatah-harian',JSON.stringify({cfg,tx}));ls('gone',JSON.stringify(m.gone));
+    if(!id)id=(await(await drive('drive/v3/files',{method:'POST',body:JSON.stringify({name:FILE})})).json()).id;
+    await drive('upload/drive/v3/files/'+id+'?uploadType=media',{method:'PATCH',body:JSON.stringify(m)});
+    ls('synced',String(Date.now()));ls('bk-at',String(Date.now()));note('Synced with Drive.');if(!$('view').contains(document.activeElement)||document.activeElement.tagName==='BUTTON')render()}
+  catch(e){note('Drive sync didn’t finish. Tap Sync to try again.',true)}
+  syncing=false}
+const gsi=()=>window.google&&google.accounts?Promise.resolve():loadScript('https://accounts.google.com/gsi/client');
+function connectDrive(){const id=($('g-id').value||'').trim();if(!id)return note('Paste your Google client ID first.',true);ls('client',id);
+  if(token&&Date.now()<tokenEnd)return syncDrive();
+  if(!(window.google&&google.accounts)){gsi().then(()=>note('Ready. Tap Sync once more.')).catch(()=>note('Couldn’t reach Google. Check your connection.',true));return}
+  google.accounts.oauth2.initTokenClient({client_id:id,scope:'https://www.googleapis.com/auth/drive.file',callback:r=>{if(!r.access_token)return note('Google sign-in didn’t finish.',true);token=r.access_token;tokenEnd=Date.now()+(r.expires_in-60)*1000;syncDrive()}}).requestAccessToken()}
+function driveCard(){if(window.claude||!/^https?:/.test(location.protocol))return null;const at=+ls('synced');gsi().catch(()=>{});
+  return el('div',{class:'card'},el('h2',{style:'margin-top:0'},'Google Drive sync'),el('p',{class:'mute'},at?'Last synced '+new Date(at).toLocaleString('en-GB'):'Not synced yet.'),...field('Google client ID','g-id',ls('client')||'',{placeholder:'….apps.googleusercontent.com'}),el('p',{},el('button',{type:'button',class:'go',onclick:connectDrive},'Sync with Drive')))}
+function backupNudge(){if(!local||tx.length<5||Date.now()-(+ls('bk-at')||0)<7*864e5)return null;
+  return el('section',{class:'card'},el('strong',{},'Time to back up'),el('div',{class:'mute'},'Your entries live only in this browser.'),el('p',{},el('button',{type:'button',onclick:()=>{tab='report';render();$('bk').scrollIntoView({block:'center'})}},'Go to backup')))}
+function debtList(key,label,empty,c){const list=cfg[key]||[],sum=total(list);
+  return el('div',{class:'card'},...(list.length?[line('Total',rp(sum)),...list.map(o=>editing==='pay:'+o.id?el('form',{class:'item',onsubmit:e=>{e.preventDefault();const a=val('p-a');if(!a||a>o.amt){note('Enter an amount up to '+rp(o.amt)+'.',true);return}pay([[key,[o],a]],c,a<o.amt?rp(o.amt-a)+' still left with '+o.name+'.':o.name+' is settled.')}},
+    ...field('Amount paid (change it for part payment)','p-a',o.amt),el('p',{class:'row',style:'justify-content:flex-start'},el('button',{class:'go'},'Record payment'),el('button',{type:'button',onclick:()=>edit(null)},'Cancel'))):editing===o.id?el('form',{class:'item',onsubmit:e=>{e.preventDefault();const name=$('o-n').value.trim().slice(0,30),amt=val('o-a'),date=$('o-d').value;
+      if(!name||!amt||!date){note('Fill in the name, amount and date.',true);return}editing=null;document.activeElement.blur();setCfg({[key]:cfg[key].map(x=>x.id===o.id?{...o,name,amt,date,due:$('o-u').value}:x)})}},
+    ...field('Name','o-n',o.name),...field('Amount','o-a',o.amt),...field('Date','o-d',o.date||c.today,{type:'date'}),...field('Due date (optional)','o-u',o.due||'',{type:'date'}),el('p',{class:'row',style:'justify-content:flex-start'},el('button',{class:'go'},'Save'),el('button',{type:'button',onclick:()=>edit(null)},'Cancel'))):
+    el('div',{class:'item row'},el('div',{},el('div',{},person(o.name)+(person(o.name).toLowerCase()!==o.name.toLowerCase()?' ('+o.name+')':'')+(o.trip?', trip':'')),o.date?el('div',{class:'mute'},shortDate(o.date)+(o.due?', due '+shortDate(o.due):'')):null,el('div',{class:'num'},rp(o.amt)),o.paid?el('div',{class:'mute'},'Paid so far '+rp(o.paid)):null),
+    el('div',{class:'row',style:'flex-wrap:wrap;justify-content:flex-end'},el('button',{type:'button',onclick:()=>edit('pay:'+o.id)},label),key==='owed'?el('button',{type:'button',class:'x',onclick:()=>remind(person(o.name),o.amt,o.date)},'Remind'):null,el('button',{type:'button',class:'x',onclick:()=>edit(o.id)},'Edit'),confirmBtn('Remove',()=>setCfg({[key]:cfg[key].filter(x=>x.id!==o.id)}),'x'))))]:[el('div',{class:'mute'},empty)]))}
+// split bill
+let sample=null,imageTypes=null;
+const blankSplit=()=>({names:'',items:[],total:'',payer:'Me',note:'',cur:null,busy:false,msg:''});
+let split=blankSplit();
+const price=x=>{const t=String(x).trim();if(!t)return 0;if(/(rb|ribu|k|jt|juta|m)$/i.test(t)){const a=money(t);return a?a.v:0}const n=num(t.replace(/^-/,''));return n>0?(t[0]==='-'?-n:n):0};
+const people=()=>['Me',...new Set(split.names.split(/,|&|\band\b|\bdan\b/i).map(x=>x.trim().slice(0,30)).filter(x=>x&&!/^(me|i|aku)$/i.test(x)))];
+const splitCur=()=>split.cur||(cfg.trip?curOf(cfg.trip):'IDR');
+function shares(){const who=people(),cur=splitCur(),rate=rateFor(cur);
+  if(!rate)return{err:'Set the rate first: type "rate '+cur.toLowerCase()+' 110" (rupiah for 1 '+cur+').'};
+  if(who.length<2)return{err:'Add who is splitting with you.'};
+  const sum=split.items.reduce((n,i)=>n+price(i.price),0),total=price(split.total)||sum;
+  if(!(total>0))return{err:'Enter a total, or add items with prices.'};
+  const part=Object.fromEntries(who.map(w=>[w,0]));
+  if(split.items.length){if(!(sum>0))return{err:'Add a price to each item.'};
+    for(const i of split.items){const v=price(i.price);if(!v)continue;const on=who.filter(w=>!i.off[w]);if(!on.length)return{err:'Pick who had '+(i.name||'each item')+'.'};for(const w of on)part[w]+=v/on.length}
+    for(const w of who)part[w]=part[w]/sum*total}
+  else for(const w of who)part[w]=total/who.length;
+  const all=Math.round(total*rate),out=who.map(w=>[w,Math.round(part[w]*rate)]);out[0][1]=all-out.slice(1).reduce((n,x)=>n+x[1],0);
+  const payer=who.includes(split.payer)?split.payer:'Me';
+  return{out,all,cur,total,payer}}
+function saveSplit(c){const x=shares();if(x.err){note(x.err,true);return}
+  const label=split.note.trim().slice(0,40)||'Split bill',mine=x.out[0][1];document.activeElement.blur();
+  save(async()=>{
+    if(x.payer==='Me'){const p={id:uid(),amt:x.all,note:label,cat:(k=>k==='Other'?catName('Food & Drinks'):k)(autoCat(label.toLowerCase())),wallet:'Cash',date:c.today,income:false,...(x.cur==='IDR'?{}:{fx:x.total,cur:x.cur}),...tagFor({date:c.today})};
+      await store.put(p);const add=x.out.slice(1).filter(o=>o[1]>0).map(([name,amt])=>({id:uid(),name,amt,date:c.today,...tripNow()}));await store.setCfg({...cfg,owed:[...(cfg.owed||[]),...add],...remember([p.id],add.map(o=>o.id),[],label+' split')})}
+    else if(mine>0){const id=uid();await store.setCfg({...cfg,debts:[...(cfg.debts||[]),{id,name:x.payer,amt:mine,date:c.today,...tripNow()}],...remember([],[],[id],label+' share')})}
+    split=blankSplit()})}
+async function readReceipt(file){split.busy=true;split.msg='Reading the receipt… this can take a minute.';render();
+  try{const d=await sample.json('This is a photo of a receipt or bill. Reply with only JSON like {"merchant":"Cafe","currency":"IDR","items":[{"name":"Iced tea x2","price":30000}],"total":33000}. price is the line total as a plain number. currency is the ISO code. total is the final amount paid, after tax, service and discounts. Do not list tax, service or discounts as items. Use an empty items array if it is not a receipt.',{images:file});
+    const items=(Array.isArray(d.items)?d.items:[]).filter(i=>+i.price>0).slice(0,60).map(i=>({name:String(i.name||'Item').slice(0,40),price:String(+i.price),off:{}}));
+    if(!items.length&&!(+d.total>0))split.msg='I couldn’t find prices in that photo. Try a clearer one or type the items.';
+    else{const code=String(d.currency||'').toUpperCase();split.items=items;split.total=+d.total>0?String(+d.total):'';split.note=String(d.merchant||'').slice(0,40);if(code==='IDR'||UNITS[code])split.cur=code;split.msg='Check the numbers against your receipt before saving.'}}
+  catch(e){split.msg=e&&e.code==='rate_limited'?'Claude is at its usage limit. Try later or type the items.':e&&e.code==='not_granted'?'Photo reading is off because Claude access wasn’t allowed. Type the items instead.':'Couldn’t read that photo. Try again or type the items.'}
+  split.busy=false;render()}
+function splitView(c){const list=el('div'),result=el('div');
+  const drawResult=()=>{result.textContent='';const x=shares();if(x.err){result.append(el('div',{class:'mute'},x.err));return}
+    result.append(...x.out.map(([w,v])=>line(w,rp(v))),line('Total',rp(x.all)),el('div',{class:'mute'},x.payer==='Me'?'Saving records the full bill and adds the others to who owes you.':'Saving adds your share to what you owe '+x.payer+'.'))};
+  const payer=el('select',{id:'s-p',onchange:e=>{split.payer=e.target.value;drawResult()}});
+  const drawPayer=()=>{payer.textContent='';payer.append(...people().map(w=>el('option',{value:w},w)));payer.value=people().includes(split.payer)?split.payer:'Me'};
+  const drawItems=()=>{list.textContent='';split.items.forEach((it,n)=>list.append(el('div',{class:'item'},
+      el('div',{class:'row'},el('input',{'aria-label':'Item name',value:it.name,placeholder:'Item',oninput:e=>{it.name=e.target.value}}),
+        el('input',{'aria-label':'Item price',value:it.price,placeholder:'25k',style:'max-width:110px',oninput:e=>{it.price=e.target.value;drawResult()}}),
+        el('button',{type:'button',class:'x','aria-label':'Remove item',onclick:()=>{split.items.splice(n,1);drawItems();drawResult()}},'×')),
+      el('div',{class:'chips'},...people().map(w=>el('button',{type:'button','aria-pressed':String(!it.off[w]),onclick:e=>{it.off[w]=!it.off[w];e.target.setAttribute('aria-pressed',String(!it.off[w]));drawResult()}},w))))))};
+  const set=(k,f)=>e=>{split[k]=e.target.value;if(f)f()};
+  const cur=el('select',{id:'s-c',onchange:set('cur',drawResult)},...['IDR',...Object.keys(UNITS)].map(x=>el('option',{value:x},x)));cur.value=splitCur();
+  drawPayer();drawItems();drawResult();
+  return[el('h2',{},'Split a bill'),el('div',{class:'card'},
+    sample&&imageTypes?el('div',{},el('label',{for:'s-f',style:'margin-top:0'},'Receipt photo'),el('input',{id:'s-f',type:'file',accept:imageTypes.join(','),...(split.busy?{disabled:''}:{}),onchange:e=>{const f=e.target.files[0];if(f){document.activeElement.blur();readReceipt(f)}}})):el('div',{class:'mute'},'Photo reading isn’t available in this view. Type the total or items below.'),
+    split.msg?el('div',{class:'mute',role:'status'},split.msg):null,
+    ...field('What was it','s-n',split.note,{placeholder:'Dinner',oninput:set('note')}),
+    ...field('Split with (not counting you)','s-w',split.names,{placeholder:'Rani, Linda',oninput:set('names',()=>{drawPayer();drawItems();drawResult()})}),
+    list,el('p',{},el('button',{type:'button',onclick:()=>{split.items.push({name:'',price:'',off:{}});drawItems();drawResult()}},'Add item')),
+    ...field('Total paid, with tax and service','s-t',split.total,{placeholder:'Leave empty to add up items',oninput:set('total',drawResult)}),
+    el('label',{for:'s-c'},'Prices in'),cur,el('label',{for:'s-p'},'Who paid'),payer,el('h2',{},'Each person'),result,
+    el('p',{class:'row',style:'justify-content:flex-start'},el('button',{type:'button',class:'go',onclick:()=>saveSplit(c)},'Save split'),el('button',{type:'button',onclick:()=>{split=blankSplit();render()}},'Clear'))),
+  ...netCard(c),...peopleCard(),el('h2',{},'Who owes me'),debtList('owed','Paid back','Nobody owes you. You can type "Rani owes me 25k".',c),
+  el('h2',{},'I owe'),debtList('debts','I paid','You owe nothing. You can type "i owe Linda 50k".',c)]}
+// chat: who owes whom, and quick even splits
+function oweCommand(text){const t=text.trim().replace(/[a-z]+/gi,x=>/^(owes|utang|ngutang|split)$/.test(fixWord(x))?fixWord(x):x);let m;
+  if(m=t.match(/^(?:(?:i|aku|gue|gw|saya)\s+)?(?:owe|owes|utang|ngutang)\s+(?:(?:to|ke|sama)\s+)?([^\d¥$€£]{1,30}?)\s+([¥$€£]?\s*\d.*)$/i))return{mine:true,name:m[1].trim(),amount:m[2]};
+  if(m=t.match(/^(.{1,30}?)\s+(?:owes me|owes|ngutang|utang)\s+(?:me\s+)?([¥$€£]?\s*\d.*)$/i))return{mine:false,name:m[1].trim(),amount:m[2]};
+  return null}
+function splitCommand(text){let m=text.trim().match(/^(?:split(?:\s+bill)?|bagi(?:in)?)\s+(.+)$/i);if(!m)return null;let rest=m[1],names=[],count=0,k;
+  if(k=rest.match(/\s+(?:with|w\/|sama|bareng)\s+(.+)$/i)){names=k[1].split(/,|&|\band\b|\bdan\b|\bsama\b/i).map(x=>x.trim()).filter(Boolean);rest=rest.slice(0,k.index)}
+  else if(k=rest.match(/\s+(berdua|bertiga|berempat|berlima)$/i)){count={berdua:2,bertiga:3,berempat:4,berlima:5}[k[1].toLowerCase()];rest=rest.slice(0,k.index)}
+  else if(k=rest.match(/\s+(?:by\s+|\/\s*)?(\d{1,2})\s*(?:people|orang|ways)?$/i)){count=+k[1];rest=rest.slice(0,k.index)}
+  if(!names.length&&count>1)names=[...Array(count-1).keys()].map(i=>'Friend '+(i+1));
+  return{rest,names}}
+function plan(c){const bills=[...(cfg.bills||[])].sort((a,b)=>a.next.localeCompare(b.next)),old=bills.find(b=>b.id===editing);
+  const fill=()=>{const l=$('b-l').value,n=parseInt($('b-e').value,10);if(l&&n>0)$('b-d').value=addMonths(l,n)};
+  return[el('h2',{},'Upcoming bills'),el('div',{class:'card'},...(bills.length?bills.map(b=>billCard(b,c,true)):[el('div',{class:'mute'},'No bills yet. Add one below.')])),
+  el('form',{class:'card',onsubmit:e=>{e.preventDefault();const name=$('b-n').value.trim(),amt=val('b-a'),every=parseInt($('b-e').value,10),next=$('b-d').value;
+      if(!name||!amt||!(every>0)||!next){note('Fill in the name, amount, how often and next due date.',true);return}
+      const bill={id:old?old.id:uid(),name,amt,every,next,split:$('b-s').value==='1',since:old?old.since:idx(c.start,cfg.pay)};editing=null;document.activeElement.blur();
+      setCfg({bills:[...(cfg.bills||[]).filter(x=>x.id!==bill.id),bill]}).then(()=>{if(old&&old.next!==next)note('Date changed. Delete the old calendar event, then tap Add to calendar again.')})}},
+    old?el('strong',{},'Editing '+old.name):null,
+    ...field('Bill name','b-n',old?old.name:'',{placeholder:'Data plan'}),...field('Amount','b-a',old?old.amt:'',{placeholder:'300k'}),...field('Repeats every how many months','b-e',old?old.every:3,{type:'number',min:1,max:24,oninput:fill}),
+    ...field('Last paid on (fills in the next date)','b-l','',{type:'date',max:c.today,oninput:fill}),...field('Next due date','b-d',old?old.next:'',{type:'date'}),
+    el('label',{for:'b-s'},'How to set money aside'),(()=>{const x=el('select',{id:'b-s'},el('option',{value:'0'},'All at once, in the period it is due'),el('option',{value:'1'},'A little each period until due'));x.value=old&&old.split?'1':'0';return x})(),
+    el('p',{class:'row',style:'justify-content:flex-start'},el('button',{class:'go'},old?'Save bill':'Add bill'),old?el('button',{type:'button',onclick:()=>edit(null)},'Cancel'):null)),
+  el('h2',{},'Event mode'),eventCard(c)||el('form',{class:'card',onsubmit:e=>{e.preventDefault();const name=$('e-n').value.trim(),cap=val('e-c'),date=$('e-d').value;
+      if(!name||!cap||date<c.today){note('Fill in the event name, cap and date.',true);return}tab='home';setCfg({event:{id:uid(),name,cap,date}})}},
+    ...field('Event name','e-n','',{placeholder:'Art market'}),...field('Spending cap','e-c','',{placeholder:'200k'}),...field('Date','e-d',c.today,{type:'date',min:c.today}),el('p',{},el('button',{class:'go'},'Set event')))]}
+function render(){$('today').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  if(!ready)return;tx=tx.map(t=>({...t,cat:en(t.cat),wallet:en(t.wallet)}));
+  if(cfg)cfg={...cfg,cats:Object.fromEntries(Object.entries(cfg.cats||{}).map(([k,v])=>[en(k),v])),daily:Object.fromEntries(Object.entries(cfg.daily||{}).map(([k,v])=>[en(k),v])),renames:Object.fromEntries(Object.entries(cfg.renames||{}).map(([k,v])=>[en(k),v])),removed:(cfg.removed||[]).map(en)};const v=$('view');v.textContent='';$('dock').hidden=!cfg;
+  if(!cfg){v.append(settings(),backup());return}
+  const c=calc(cfg,tx,new Date()),recent=[...tx].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+  suggest();const tabs=$('tabs');tabs.textContent='';
+  for(const[k,l]of[['home','Home'],['budget','Budget'],['plan','Plan'],['split','Split'],['save','Savings'],['report','Report']])tabs.append(el('button',{type:'button','aria-selected':String(tab===k),onclick:()=>{editing=null;tab=k;render();scrollTo(0,0)}},l));
+  const cats=allCats().map(k=>({k,used:c.out.filter(t=>t.cat===k).reduce((n,t)=>n+t.amt,0),max:cfg.cats[k]||0}));
+  if(tab==='home'){
+    v.append(el('section',{class:'card hero'},el('div',{},c.sisaHari<0?'Over today\'s allowance by':'You can still spend today'),el('div',{class:'big'},rp(Math.abs(c.sisaHari))),
+      el('div',{},'Allowance '+rp(c.jatah)+', spent '+rp(c.spentToday)),(n=>n>1?el('div',{},n+' days in a row within your allowance'):null)(streak(c))),
+      el('section',{class:'card'},el('div',{class:'row'},el('span',{},'Budget left'),el('span',{class:'num'+(c.sisa<0?' bad':'')},rp(c.sisa))),bar(c.spent,c.budget),c.reserved?el('div',{class:'mute'},rp(c.reserved)+' held for bills and events'):null,c.aside?el('div',{class:'mute'},rp(c.aside)+' moved to pockets'):null,el('div',{class:'mute'},c.left+(cfg.wait?' days until your money is expected':' days until payday'))),
+      el('h2',{},'Today'));
+    for(const n of sideCards(c))v.insertBefore(n,v.lastElementChild);
+    const soon=(cfg.bills||[]).filter(b=>(day(b.next)-day(c.today))/864e5<=14);
+    const h=v.lastElementChild;for(const n of[waitCard(c),newPeriodCard(c),missedCard(c),backupNudge(),nearlyCard(c),dueCard(c),tripCard(),eventCard(c),soon.length?el('section',{class:'card'},el('strong',{},'Bills coming up'),...soon.map(b=>billCard(b,c,false))):null])if(n)v.insertBefore(n,h);
+    const t=recent.filter(t=>t.date===c.today);
+    v.append(el('div',{class:'card'},...(t.length?t.map(txRow):[el('div',{class:'mute'},'Nothing yet. Type below, e.g. "parking 5k", "bensin 30rb kemarin" or "add category skincare".')])));
+  }else if(tab==='budget'){
+    v.append(el('h2',{},'By category'),el('div',{class:'card'},...cats.map(x=>el('div',{class:'item'},el('div',{class:'row'},el('span',{},x.k),el('span',{class:'num'+(x.max&&x.used>x.max?' bad':'')},x.max?rp(x.max-x.used)+' left':rp(x.used)+' spent')),x.max?bar(x.used,x.max):null))),planCard(),el('div',{class:'card'},payLink()),catManager(),settings());
+  }else if(tab==='plan'){v.append(...plan(c))}
+  else if(tab==='help'){v.append(...helpView())}
+  else if(tab==='split'){v.append(...splitView(c))}
+  else if(tab==='save'){v.append(...pocketView(),...goals())}
+  else{const top=cats.filter(x=>x.used).sort((a,b)=>b.used-a.used);
+    v.append(el('div',{class:'card'},el('button',{type:'button',class:'go',onclick:exportExcel},'Export to Excel')),...rangeView(c),...searchView(),...compare(c),...weekly(c),...dadCard(c),...tripRecap(),...eventRecap(c),el('h2',{},'This period'),el('div',{class:'card'},el('div',{class:'row'},el('span',{},'Money in'),el('span',{class:'num'},rp(c.income))),el('div',{class:'row'},el('span',{},'Money out'),el('span',{class:'num'},rp(c.spent)))),
+      el('div',{class:'card'},...(top.length?top.map(x=>el('div',{class:'item'},el('div',{class:'row'},el('span',{},x.k),el('span',{class:'num'},rp(x.used))),(()=>{const i=el('i');i.style.width=x.used/c.spent*100+'%';return el('div',{class:'bar'},i)})())):[el('div',{class:'mute'},'No spending yet.')])),
+      el('h2',{},'All entries'),el('div',{class:'card'},...(recent.length?recent.slice(0,200).map(txRow):[el('div',{class:'mute'},'Still empty.')])),backup())}}
+
+$('say').oninput=()=>{const bp=budgetCommand($('say').value);if(bp){$('preview').textContent=bp.err?bp.err:'Set budget: '+bp.items.map(i=>(i.cat||(i.type==='income'?'income':'monthly'))+' '+(i.pct?i.pct+'%':rp(i.amt))+(i.times?' × '+i.times+' a day':'')).join(', ');return}const nm=nameCommand($('say').value);if(nm){$('preview').textContent=nm.off?'Unmerge '+nm.off:'Merge '+nm.nick+' into '+nm.main;return}const w0=$('say').value.trim().toLowerCase();if(/^(undo|search|cari)\b/.test(w0)){$('preview').textContent=w0.startsWith('undo')?'Remove the last thing you added':'Search your entries';return}const cm=catCommand($('say').value);if(cm){$('preview').textContent=cm.del?'Delete category: '+cm.del:'Rename '+cm.from+' to '+cm.to;return}const wh=takeDate(takeDue($('say').value,new Date()).rest,new Date()),ow=oweCommand(wh.rest),sp=splitCommand($('say').value);if(ow||sp){const a=parse(ow?ow.amount:sp.rest,new Date());$('preview').textContent=!a||a.noRate?'Add an amount':ow?(ow.mine?'You owe '+ow.name:ow.name+' owes you')+' '+rp(a.amt)+', '+shortDate(wh.found?wh.date:a.date):'Split '+rp(a.amt)+' between '+(sp.names.length+1);return}const tc=tripCommand($('say').value);if(tc){$('preview').textContent=tc.end?'End trip mode':!tc.name?'Set rate: '+tc.rate:'Trip mode: '+tc.name+', '+tc.cur;return}const bc=billCommand($('say').value,new Date());if(bc){$('preview').textContent='Bill: '+bc.name+(bc.amt?', '+rp(bc.amt):'')+(bc.next?', next '+shortDate(bc.next):bc.last?', last paid '+shortDate(bc.last):'');return}const v=eventCommand($('say').value,new Date());if(v){$('preview').textContent=v.end?'End event mode':'Event: '+v.name+(v.cap?', cap '+rp(v.cap):', add a cap')+', '+shortDate(v.date);return}const k=command($('say').value);if(k){$('preview').textContent=(k.add?'New category: ':'Set budget: ')+k.name+(k.amt?', '+rp(k.amt):'');return}const p=parse($('say').value,new Date());$('preview').textContent=p&&p.noRate?'Set a rate first: rate '+p.noRate.toLowerCase()+' 100':p?(p.income?'+':'-')+rp(p.amt)+(fxLabel(p)?' ('+fxLabel(p)+')':'')+', '+p.cat+(p.date!==iso(new Date())?', '+shortDate(p.date):'')+', '+(p.papa?"Dad's money":p.wallet):''};
+$('chat').onsubmit=e=>{e.preventDefault();{const bg=budgetCommand($('say').value);if(bg){if(bg.err)return note(bg.err,true);$('say').value='';$('preview').textContent='';editing=null;return applyBudget(bg.items)}}{const nc=nameCommand($('say').value);if(nc){$('say').value='';$('preview').textContent='';tab='split';editing=null;
+    if(nc.off){if(!Object.hasOwn(cfg.same||{},nc.off.toLowerCase()))return note(nc.off+' isn’t merged with anyone.',true);return unmerge(nc.off)}return mergeNames(nc.nick,nc.main)}}{const raw=$('say').value.trim(),first=fixWord(raw.split(' ')[0]||'');
+  if(/^undo$/i.test(first)&&!raw.includes(' ')){$('say').value='';$('preview').textContent='';return undoLast()}
+  const sm=raw.match(/^(\S+)(?:\s+(.*))?$/);if(sm&&/^(search|cari)$/.test(first)){query=sm[2]||'';note('');$('say').value='';$('preview').textContent='';tab='report';editing=null;render();scrollTo(0,0);return}}const cc=catCommand($('say').value);
+  if(cc){const from=findCat(cc.from||cc.del);if(!from){const want=(cc.from||'').replace(/^(?:spending|entry)\s+/i,'').toLowerCase(),hit=want&&[...tx].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).find(t=>t.note.toLowerCase()===want);
+      if(!hit)return note('I can’t find a category or entry with that name.',true);const to=cc.to.trim().slice(0,40);$('say').value='';$('preview').textContent='';return save(()=>store.put({...hit,note:to})).then(()=>note('Renamed "'+hit.note+'" to "'+to+'".'))}
+    if(cc.del&&armed!==from){armed=from;return note('Delete '+from+'? Its entries move to Other. Tap Add again to confirm.',true)}
+    armed='';$('say').value='';$('preview').textContent='';return cc.del?deleteCat(from):renameCat(from,cc.to)}const tc=tripCommand($('say').value);
+  if(tc){const done=m=>{$('say').value='';$('preview').textContent='';return m};
+    if(tc.end){done();return setCfg({trip:null}).then(()=>note('Trip mode ended.'))}
+    if(!tc.name){const cur=tc.cur||(cfg.trip&&curOf(cfg.trip)!=='IDR'?curOf(cfg.trip):'CNY'),live=cfg.trip&&curOf(cfg.trip)===cur;done();
+      return setCfg({rates:{...cfg.rates,[cur]:tc.rate},...(live?{trip:{...cfg.trip,rate:tc.rate},trips:(cfg.trips||[]).map(t=>t.id===cfg.trip.id?{...t,rate:tc.rate}:t)}:{})}).then(()=>note('Rate set: 1 '+cur+' = Rp'+tc.rate.toLocaleString('id-ID')+'.'))}
+    const rate=tc.rate||rateFor(tc.cur);if(!rate)return note('Add the rate, e.g. "abroad '+tc.name+' '+tc.cur.toLowerCase()+' rate 110" (rupiah for 1 '+tc.cur+').',true);
+    const today=iso(new Date()),old=cfg.trip&&cfg.trip.name===tc.name?cfg.trip:null,trip={id:old?old.id:uid(),name:tc.name,cur:tc.cur,rate,start:tc.from||(old?old.start:today)};
+    done();tab='home';return setCfg({trip,rates:{...cfg.rates,...(trip.cur==='IDR'?{}:{[trip.cur]:rate})},trips:[...(cfg.trips||[]).filter(t=>t.id!==trip.id),trip]}).then(()=>note('Trip mode on: '+trip.name+'. Kept apart from your monthly budget.'))}if(/^(weekly |event )?recap$/i.test($('say').value.trim())){$('say').value='';note('');$('preview').textContent='';tab='report';editing=null;render();scrollTo(0,0);return}const bc=billCommand($('say').value,new Date());
+  if(bc){const list=cfg.bills||[],old=list.find(x=>x.name.toLowerCase()===bc.name.toLowerCase()),amt=bc.amt||(old&&old.amt),every=bc.every||(old&&old.every);
+    const next=bc.next||(bc.last&&every?addMonths(bc.last,every):old&&old.next);
+    if(!bc.name||!amt||!every||!next)return note('Try "bill data 300k every 3 months last 5 dec".',true);
+    const bill={split:false,since:idx(period(cfg.pay,new Date()).nat,cfg.pay),...old,id:old?old.id:uid(),name:old?old.name:bc.name,amt,every,next};
+    $('say').value='';$('preview').textContent='';tab='plan';
+    return setCfg({bills:[...list.filter(x=>x.id!==bill.id),bill]}).then(()=>note(bill.name+' next due '+shortDate(next)+'. '+(old&&old.next!==next?'Delete the old calendar event, then add it again.':'Tap Add to calendar for a reminder.')))}const v=eventCommand($('say').value,new Date());
+  if(v){if(!v.end&&(!v.name||!v.cap))return note('Type a name and a cap, e.g. "event art market 200k".',true);
+    $('say').value='';$('preview').textContent='';tab='home';
+    return setCfg({event:v.end?null:{id:uid(),...v}}).then(()=>note(v.end?'Event mode ended.':'Event set: '+v.name+', '+shortDate(v.date)+'.'))}{const pc=payCommand($('say').value);if(pc){const a=money(pc.amount);if(!a||a.v>total(pc.items))return note('Enter an amount up to '+rp(total(pc.items))+'.',true);
+    $('say').value='';$('preview').textContent='';const left=total(pc.items)-a.v;return pay([[pc.key,pc.items,a.v]],calc(cfg,tx,new Date()),left?rp(left)+' still left with '+pc.name+'.':pc.name+' is settled.')}}
+  const du=takeDue($('say').value,new Date()),when=takeDate(du.rest,new Date()),o=oweCommand(when.rest);
+  if(o){o.name=o.name.replace(/^si\s+/i,'');const a=parse(o.amount,new Date());if(!a||a.noRate)return note(a?'Set the rate first, e.g. "rate '+a.noRate.toLowerCase()+' 110".':'Add an amount, e.g. "i owe Linda 50k".',true);
+    $('say').value='';$('preview').textContent='';const date=when.found?when.date:a.date;return(o.mine?addDebt:addOwed)(o.name,a.amt,date,du.due).then(()=>note((o.mine?'You owe '+o.name:o.name+' owes you')+' '+rp(a.amt)+', '+shortDate(date)+'. See Split.')).then(()=>{if($('msg').className!=='bad')undoButton()})}
+  const sc=splitCommand($('say').value);
+  if(sc){const a=parse(sc.rest,new Date());if(!a||a.noRate)return note(a?'Set the rate first, e.g. "rate '+a.noRate.toLowerCase()+' 110".':'Add the total, e.g. "split 150k with Rani, Linda".',true);
+    split={...blankSplit(),names:sc.names.join(', '),total:String(a.fx||a.amt),cur:a.cur||'IDR',note:/^(Other|Gifts)$/.test(a.note)?'':a.note};
+    $('say').value='';$('preview').textContent='';tab='split';editing=null;render();scrollTo(0,0);note('Check the split, then tap Save split.');return}
+  const k=command($('say').value);
+  if(k){const found=k.add?allCats().find(c=>c.toLowerCase()===k.name.toLowerCase()):findCat(k.name);
+    if(!k.name||k.name.startsWith('__'))return note('Type a category name, e.g. "add category skincare".',true);
+    if(!k.add&&(!found||!k.amt))return note('Use an existing category and an amount, e.g. "budget church 100k".',true);
+    if(k.add&&found&&!k.amt)return note(found+' already exists.',true);
+    const name=found||k.name[0].toUpperCase()+k.name.slice(1);
+    const back=Object.keys(CATS).find(x=>(cfg.removed||[]).includes(x)&&x.toLowerCase()===name.toLowerCase());
+    const c={...cfg,removed:(cfg.removed||[]).filter(x=>x!==back),custom:found||back?custom():[...custom(),name],cats:{...cfg.cats,...(k.amt?{[name]:k.amt}:{})}};
+    $('say').value='';$('preview').textContent='';
+    return save(async()=>{await store.setCfg(c)}).then(()=>note(name+(found?' budget updated.':' added.')))}
+  const p=parse($('say').value,new Date());if(p&&p.noRate){note('Set the rate first, e.g. "rate '+p.noRate.toLowerCase()+' 110" (rupiah for 1 '+p.noRate+').',true);return}if(!p){const h=intents($('say').value);if(h.length){note('Did you mean one of these? Tap, change it, then Add. ');for(const x of h)$('msg').append(el('button',{type:'button',class:'x',onclick:()=>fillBox(x)},x));return}note('Add an amount too, e.g. "coffee 25k".',true);return}
+  $('say').value='';$('preview').textContent='';const e2=cfg.event,tr=cfg.trip,onTrip=tr&&!p.income&&p.date>=tr.start;const nid=uid();save(async()=>{await store.put({id:nid,...p,...(onTrip?{trip:tr.id}:e2&&!p.income&&!p.papa&&e2.date===p.date?{ev:e2.id}:{})});await store.setCfg({...cfg,...remember([nid],[],[],p.note+' '+rp(p.amt))})}).then(()=>{if($('msg').className==='bad')return;setTimeout(undoButton);const c=calc(cfg,tx,new Date());
+    if(onTrip)return note('Added '+p.note+' '+rp(p.amt)+' to your trip.');note('Added '+p.note+' '+rp(p.amt)+(fxLabel(p)?' ('+fxLabel(p)+')':'')+(p.papa?", Dad's money":'')+'. '+(c.sisaHari<0?'Over today by '+rp(-c.sisaHari):rp(c.sisaHari)+' left today')+'.'+nearly(c).filter(x=>x.k===p.cat).map(x=>' '+warnText(x)+'.').join(''))})};
+{const prev=$('say').oninput,send=$('chat').onsubmit;
+  $('say').oninput=()=>{const t=$('say').value,cb=canBuy(t);if(isHelp(t))$('preview').textContent='Show what you can type';else if(pocketCommand(t))$('preview').textContent=pocketPreview(pocketCommand(t));else if(cycleCommand(t))$('preview').textContent=cyclePreview(cycleCommand(t));else if(payCommand(t)){const pc=payCommand(t),a=money(pc.amount);$('preview').textContent=a?'Payment with '+pc.name+': '+rp(a.v):'Add an amount'}else if(cb)$('preview').textContent=cb.amt?'Check if you can spend '+rp(cb.amt):'Add a price';else prev();suggest()};
+  $('chat').onsubmit=e=>{e.preventDefault();autoBackup();const t=$('say').value,cb=canBuy(t),done=()=>{$('say').value='';$('preview').textContent='';editing=null;quick()};
+    if(isHelp(t)){done();tab='help';note('');render();scrollTo(0,0);return}
+    if(cb){const ans=canBuyAnswer(cb);done();return note(ans)}
+    const pk=pocketCommand(t);if(pk){done();return applyPocket(pk)}
+    const cy=cycleCommand(t);if(cy){done();return applyCycle(cy)}
+    send(e);if(!$('say').value)quick()}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('view').contains(document.activeElement))render()});
+
+function localStore(){const K='jatah-harian';local=true;const flush=()=>{localStorage.setItem(K,JSON.stringify({cfg,tx}));if(token){clearTimeout(syncTimer);syncTimer=setTimeout(syncDrive,3000)}};
+  try{const d=JSON.parse(localStorage.getItem(K));if(d){cfg=d.cfg;tx=d.tx||[]}}catch(e){}
+  if(ls('client'))gsi().catch(()=>{});
+  ready=true;note('Saved in this browser. Make a backup now and then.');setTimeout(render);
+  const bury=ids=>{if(!ids.length)return;const g=getGone();for(const i of ids)g[i]=Date.now();ls('gone',JSON.stringify(g))};
+  return{setCfg:async c=>{for(const k of['owed','debts','bills']){const keep=new Set((c[k]||[]).map(x=>x.id));bury(((cfg&&cfg[k])||[]).map(x=>x.id).filter(i=>!keep.has(i)))}cfg={...c,u:Date.now()};flush()},
+    put:async t=>{tx=[...tx.filter(x=>x.id!==t.id),{...t,u:Date.now()}];flush()},del:async id=>{tx=tx.filter(x=>x.id!==id);bury([id]);flush()}}}
+$('helpbtn').onclick=()=>{editing=null;tab='help';render();scrollTo(0,0)};
+(async()=>{render();
+  let db=null,id=null;try{if(window.claude){const user=await claude.use('user');db=await claude.use('db');id=user&&await user.id()}}catch(e){}
+  if(window.claude)claude.use('downloads').then(d=>{downloads=d}).catch(()=>{});
+  if(window.claude)claude.use('sample').then(async x=>{if(!x)return;const l=await x.limits();if(!l.images)return;sample=x;imageTypes=l.images.mediaTypes;if(ready&&!$('view').contains(document.activeElement))render()}).catch(()=>{});
+  if(!db||!id){store=localStore();return}
+  const base='data/users/'+id,conf=db.doc(base+'/config'),list=db.collection(base+'/lists/tx');
+  store={setCfg:async c=>{await conf.set(c);cfg=c},put:async t=>{await list.doc(t.id).set(t)},del:async i=>{await list.doc(i).delete()}};
+  let gotC=false,gotT=false;const timer=setTimeout(()=>note('Still can’t load your entries. Check your connection and reopen.',true),10000);
+  const go=()=>{if(gotC&&gotT){clearTimeout(timer);if(!ready){ready=true;note('')}
+    if(!$('view').contains(document.activeElement)||document.activeElement.tagName==='BUTTON')render()}};
+  const fail=()=>{clearTimeout(timer);note('Couldn’t load your entries. Reopen the page.',true)};
+  conf.onSnapshot(s=>{if(!s.exists&&s.metadata&&s.metadata.fromCache)return;cfg=s.exists?JSON.parse(JSON.stringify(s.data())):null;gotC=true;go()},fail);
+  list.onSnapshot(q=>{tx=q.docs.map(d=>({...d.data()}));gotT=true;go()},fail);
+})();
+</script>
+
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>
