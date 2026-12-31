@@ -41,10 +41,12 @@ For spending, a name and an amount is enough (coffee 25k). Type help in the app 
 - `gaji masuk 4jt`: money is in, start a new period
 - `payday 2`: change your payday date
 - `sisa 500k`: set what you have left now
+- `bulan ini 2jt`: a different budget for this period only
 
 ## Money you don't touch
 
-- `simpan 500k deposito`: move from this budget, not counted as spending
+- `simpan 500k deposito`: move from this budget, not counted as spending; any wallet name works
+- `rename deposito to tabungan`: rename a wallet
 - `isi deposito 2jt`: money already there, budget unchanged
 - `ambil 200k deposito`: bring it back into your budget
 - `titipan 300k mama`: holding someone else's money
@@ -103,6 +105,7 @@ Live address once GitHub Pages is on: https://marinaindira.github.io/pockit/
 
 ## Your data
 
+- Works offline after you have opened it online once. Drive sync and the AI converter need internet.
 - A backup file is saved to Downloads about once a week, when you tap Add.
 - Saved in this browser only. Clearing browser data deletes it, so back up now and then.
 - Updating the files at the same web address keeps your data.

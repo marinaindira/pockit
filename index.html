@@ -179,14 +179,15 @@ function tripCommand(text){const t=text.trim().toLowerCase();let m;
   rest=rest.replace(/\b(from|since|dari|sejak|on|start)\b/g,' ').replace(/\s+/g,' ').trim();
   const name=(rest||(cur?cur:'trip')).slice(0,30);
   return{name,cur:cur||PLACES[name]||'IDR',rate,from}}
-function period(pay,now,c=cfg){let s=new Date(now.getFullYear(),now.getMonth(),pay);if(now.getDate()<pay)s.setMonth(s.getMonth()-1);
+const payOn=(y,m,pay)=>new Date(y,m,Math.min(pay,new Date(y,m+1,0).getDate()));
+function period(pay,now,c=cfg){const Y=now.getFullYear(),M=now.getMonth();let s=payOn(Y,M,pay);if(now.getDate()<s.getDate())s=payOn(Y,M-1,pay);
   const t=new Date(now.getFullYear(),now.getMonth(),now.getDate()),today=iso(t),after=n=>iso(new Date(t.getFullYear(),t.getMonth(),t.getDate()+n));
   const out=(start,end,nat)=>({start,end,nat,left:Math.max(1,Math.round((day(end)-t)/864e5)),today});
   const w=c&&c.wait,g=c&&c.got;if(w)return out(w.since,w.eta>today?w.eta:after(3),w.since);
   let nat=iso(s),start=nat;if(g&&g.from<=today){if(g.nat===nat)start=g.from;else if(g.nat>nat){s=day(g.nat);nat=g.nat;start=g.from}}
-  return out(start,iso(new Date(s.getFullYear(),s.getMonth()+1,pay)),nat)}
+  return out(start,iso(payOn(s.getFullYear(),s.getMonth()+1,pay)),nat)}
 const addMonths=(d,n)=>{const x=day(d),y=new Date(x.getFullYear(),x.getMonth()+n,1);y.setDate(Math.min(x.getDate(),new Date(y.getFullYear(),y.getMonth()+1,0).getDate()));return iso(y)};
-const idx=(d,pay)=>{const x=day(d);return x.getFullYear()*12+x.getMonth()-(x.getDate()<pay?1:0)};
+const idx=(d,pay)=>{const x=day(d);return x.getFullYear()*12+x.getMonth()-(x.getDate()<payOn(x.getFullYear(),x.getMonth(),pay).getDate()?1:0)};
 // what one bill takes out of this period, and what earlier periods already set aside for it
 function share(b,pay,p){const cur=idx(p.nat||p.start,pay),due=idx(b.next,pay);
   if(!b.split)return{now:b.next<p.end?b.amt:0,saved:0};
@@ -236,7 +237,7 @@ function field(label,id,value,extra){return[el('label',{for:id},label),el('input
 const val=id=>{const s=$(id).value.trim();if(!s)return 0;const a=money(s);return a?a.v:0};
 
 function settings(){const p=cfg;const form=el('form',{class:'card',onsubmit:e=>{e.preventDefault();
-    const budget=val('f-b'),pay=Math.min(28,Math.max(1,parseInt($('f-p').value,10)||1));
+    const budget=val('f-b'),pay=Math.min(31,Math.max(1,parseInt($('f-p').value,10)||1));
     if(!budget){note('Enter a monthly budget first, e.g. 1.5m.',true);return}
     const c={...p,budget,pay,cats:{},goals:p?p.goals:[],custom:custom()};delete c.first;if(p&&p.pay!==pay){delete c.wait;delete c.got}
     for(const[i,k]of allCats().entries()){const v=val('f-c'+i);if(v)c.cats[k]=v}
@@ -246,7 +247,7 @@ function settings(){const p=cfg;const form=el('form',{class:'card',onsubmit:e=>{
     tab='home';save(()=>store.setCfg(c))}},
   el('h2',{},p?'Edit budget':'Set up once'),
   ...field('Monthly spending budget','f-b',p?p.budget:'',{placeholder:'1.5m or 1,5jt'}),
-  ...field('Payday / allowance date (1–28)','f-p',p?p.pay:25,{type:'number',min:1,max:28}),
+  ...field('Payday / allowance date (1–31)','f-p',p?p.pay:25,{type:'number',min:1,max:31}),
   ...field('Money left for this period (optional)','f-r',p&&p.first&&p.first.start===period(p.pay,new Date()).start?p.first.amt:'',{placeholder:'if you start mid-month'}),
   el('p',{class:'mute'},'Category budgets can stay empty. Each one you set, such as food, gets its own daily amount on Home.'),
   ...allCats().flatMap((k,i)=>field(k,'f-c'+i,p?p.cats[k]:'',{inputmode:'text'})),
@@ -414,7 +415,7 @@ function planCard(){const rows=Object.entries(cfg.cats||{}).filter(([k,v])=>v>0&
     el('strong',{},'Income plan'),...field('Monthly income','pl',inc||'',{placeholder:'4jt'}),el('p',{},el('button',{class:'go'},'Save income')),
     ...(inc?[...rows.map(([k,v])=>line(k+' ('+Math.round(v/inc*100)+'%)',rp(v))),line(sum>inc?'Over your income by':'Not assigned yet',rp(Math.abs(inc-sum)))]:[]),
     el('div',{class:'mute'},'Assign by chat: "budget makan 30k x 3, transport 300k, shopping 10%".'))}
-const HELP=[["Spending", [["coffee 25k gopay", "add spending, with the wallet"], ["bensin 30rb kemarin", "Indonesian and past dates work"], ["kado 50k 3 des", "on a set date"], ["lunch 40k papa", "Dad's money, outside your budget"], ["rename coffee to kopi susu", "rename your latest entry with that name"], ["undo", "remove the last thing you added"], ["cari coffee", "search old entries"]]], ["Check before buying", [["bisa beli 200k?", "see what it does to your daily allowance"], ["can i buy 80k", "same, in English"]]], ["Payday", [["belum gajian, cair 5 jan", "money not in yet, stay on last budget"], ["gaji masuk 4jt", "money is in, start a new period"], ["payday 2", "change your payday date"], ["sisa 500k", "set what you have left now"]]], ["Money you don't touch", [["simpan 500k deposito", "move from this budget, not counted as spending"], ["isi deposito 2jt", "money already there, budget unchanged"], ["ambil 200k deposito", "bring it back into your budget"], ["titipan 300k mama", "holding someone else's money"], ["lunch 40k titipan mama", "spend their money, not yours"]]], ["Budgets", [["budget total 4jt", "monthly budget"], ["budget income 4jt", "income plan"], ["budget makan 30k x 3", "30k per meal, 3 times a day"], ["budget transport 300k, shopping 10%", "several at once"], ["budget shopping 0", "remove a category budget"]]], ["Categories", [["add category skincare", "new category"], ["rename Gifts to Presents", "rename one"], ["delete category church", "delete one, entries move to Other"]]], ["IOUs and split", [["i owe Linda 50k", "you owe someone"], ["Rani owes me 25k due 28 des", "someone owes you, with a due date"], ["Rani paid 10k", "part or full payment"], ["split 150k with Rani, Linda", "even split"], ["ran = rani", "merge a nickname"], ["unmerge ran", "separate them again"]]], ["Bills and events", [["bill data 300k every 3 months last 5 dec", "repeating bill"], ["bill data next 10 jan", "change the next date"], ["event art market 200k", "spending cap for one day"], ["end event", "turn event mode off"]]], ["Trips", [["china mode", "works for all currencies; China uses yuan"], ["japan mode rate 110", "any country: rupiah for 1 unit (110 is an example)"], ["trip bali", "a trip in rupiah"], ["rate 2800", "set rupiah for 1 unit of the trip currency"], ["end trip", "back to normal"]]], ["Recap", [["recap", "weekly and event recap"], ["help", "show this list"]]]];/*endhelp*/
+const HELP=[["Spending", [["coffee 25k gopay", "add spending, with the wallet"], ["bensin 30rb kemarin", "Indonesian and past dates work"], ["kado 50k 3 des", "on a set date"], ["lunch 40k papa", "Dad's money, outside your budget"], ["rename coffee to kopi susu", "rename your latest entry with that name"], ["undo", "remove the last thing you added"], ["cari coffee", "search old entries"]]], ["Check before buying", [["bisa beli 200k?", "see what it does to your daily allowance"], ["can i buy 80k", "same, in English"]]], ["Payday", [["belum gajian, cair 5 jan", "money not in yet, stay on last budget"], ["gaji masuk 4jt", "money is in, start a new period"], ["payday 2", "change your payday date"], ["sisa 500k", "set what you have left now"], ["bulan ini 2jt", "a different budget for this period only"]]], ["Money you don't touch", [["simpan 500k deposito", "move from this budget, not counted as spending; any wallet name works"], ["rename deposito to tabungan", "rename a wallet"], ["isi deposito 2jt", "money already there, budget unchanged"], ["ambil 200k deposito", "bring it back into your budget"], ["titipan 300k mama", "holding someone else's money"], ["lunch 40k titipan mama", "spend their money, not yours"]]], ["Budgets", [["budget total 4jt", "monthly budget"], ["budget income 4jt", "income plan"], ["budget makan 30k x 3", "30k per meal, 3 times a day"], ["budget transport 300k, shopping 10%", "several at once"], ["budget shopping 0", "remove a category budget"]]], ["Categories", [["add category skincare", "new category"], ["rename Gifts to Presents", "rename one"], ["delete category church", "delete one, entries move to Other"]]], ["IOUs and split", [["i owe Linda 50k", "you owe someone"], ["Rani owes me 25k due 28 des", "someone owes you, with a due date"], ["Rani paid 10k", "part or full payment"], ["split 150k with Rani, Linda", "even split"], ["ran = rani", "merge a nickname"], ["unmerge ran", "separate them again"]]], ["Bills and events", [["bill data 300k every 3 months last 5 dec", "repeating bill"], ["bill data next 10 jan", "change the next date"], ["event art market 200k", "spending cap for one day"], ["end event", "turn event mode off"]]], ["Trips", [["china mode", "works for all currencies; China uses yuan"], ["japan mode rate 110", "any country: rupiah for 1 unit (110 is an example)"], ["trip bali", "a trip in rupiah"], ["rate 2800", "set rupiah for 1 unit of the trip currency"], ["end trip", "back to normal"]]], ["Recap", [["recap", "weekly and event recap"], ["help", "show this list"]]]];/*endhelp*/
 const fillBox=q=>{$('say').value=q;$('say').oninput();$('say').focus()};
 function helpView(){return[el('h2',{},'What you can type'),el('div',{class:'mute'},'No exact wording needed for spending: a name and an amount is enough. Tap an example to put it in the box, change it, then Add.'),
   ...HELP.map(([title,rows])=>el('div',{class:'card'},el('strong',{},title),...rows.map(([ex,what])=>el('div',{class:'item'},el('button',{type:'button',onclick:()=>fillBox(ex)},ex),el('div',{class:'mute'},what)))))]}
@@ -445,18 +446,20 @@ function cycleCommand(text){const t=text.trim().replace(/\s+/g,' '),now=new Date
   if(m=low.match(/^(?:(?:i )?(?:just )?(?:got|received) (?:my )?(?:paycheck|salary)|paycheck (?:is )?in|(?:udah|udh|sudah) (?:dapet|dapat) gaji(?:an)?|(?:udah|udh|sudah) gajian|gajian (?:udah |udh |sudah )?(?:turun|masuk|cair)|(?:uang|duit|gaji)(?:ku| aku)? (?:udah |udh |sudah )?(?:turun|masuk|cair)|money(?:'s| is)? in|got paid)\b(.*)$/)){
     const w=takeDate(m[1],now),a=money(w.rest);return{type:'got',amt:a?a.v:0,date:w.date}}
   if(m=low.match(/^(?:payday|gajian|(?:tanggal|tgl) gajian)(?: is)? (?:(?:tanggal|tgl) )?(\d{1,2})(?:st|nd|rd|th)?$/))return{type:'pay',pay:+m[1]};
+  if(m=low.match(/^(?:(?:budget )?(?:bulan ini|this month|this period)(?: only| aja| doang)?(?: (?:cuma|cuman|budget(?:nya)?))*) (.+)$/)){const a=money(m[1]);if(a&&m[1].replace(a.raw,'').replace(/rp|aja|doang|only|=|:/g,'').trim()==='')return{type:'month',amt:a.v}}
   if(m=low.match(/^(?:sisa(?: uang| duit| saldo)?(?: aku|ku)?|saldo(?: aku|ku)?|money left|balance) (.+)$/)){const a=money(m[1]);if(a&&m[1].replace(a.raw,'').replace(/rp|sekarang|now|=|:/g,'').trim()==='')return{type:'left',amt:a.v}}
   return null}
-const cyclePreview=x=>x.type==='wait'?'Money not in yet'+(x.eta?', expected '+shortDate(x.eta):''):x.type==='got'?'Money is in'+(x.amt?': '+rp(x.amt):'')+', '+shortDate(x.date):x.type==='pay'?'Set payday to the '+x.pay:'Money left now: '+rp(x.amt);
+const cyclePreview=x=>x.type==='month'?'Budget for this period only: '+rp(x.amt):x.type==='wait'?'Money not in yet'+(x.eta?', expected '+shortDate(x.eta):''):x.type==='got'?'Money is in'+(x.amt?': '+rp(x.amt):'')+', '+shortDate(x.date):x.type==='pay'?'Set payday to the '+x.pay:'Money left now: '+rp(x.amt);
 function applyCycle(x){const now=new Date(),c={...cfg},said=m=>save(()=>store.setCfg(c)).then(()=>{if($('msg').className!=='bad')note(m)});
-  if(x.type==='pay'){if(x.pay<1||x.pay>28)return note('Pick a payday from 1 to 28.',true);c.pay=x.pay;delete c.wait;delete c.got;delete c.first;return said('Payday is now the '+x.pay+'. Type "sisa 500k" if the money left needs fixing.')}
-  if(x.type==='wait'){const nat=period(c.pay,now,{}).start,d=day(nat),since=iso(new Date(d.getFullYear(),d.getMonth()-1,c.pay)),eta=x.eta||iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()+7));
+  if(x.type==='pay'){if(x.pay<1||x.pay>31)return note('Pick a payday from 1 to 31.',true);c.pay=x.pay;delete c.wait;delete c.got;delete c.first;return said('Payday is now the '+x.pay+'. Type "sisa 500k" if the money left needs fixing.')}
+  if(x.type==='wait'){const nat=period(c.pay,now,{}).start,d=day(nat),since=iso(payOn(d.getFullYear(),d.getMonth()-1,c.pay)),eta=x.eta||iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()+7));
     if(!c.wait){if(Math.round((now-d)/864e5)>20)return note('Your payday is the '+c.pay+', so this period has already started. To move payday, type "payday 2".',true);
       if(c.first&&c.first.start===nat)c.first={start:since,amt:c.first.amt};delete c.got}
     c.wait={since:c.wait?c.wait.since:since,eta};return said('Okay, still on last period’s money until '+shortDate(eta)+(x.eta?'':' (a guess, add a date like "belum gajian, cair 5 jan")')+'. Check what you have: type "sisa 500k" to correct it.')}
   if(x.type==='got'){const nat=period(c.pay,new Date(day(x.date).getTime()+10*864e5),{}).start;
     c.prev={start:x.date,left:calc(cfg,tx,new Date(day(x.date).getTime()-864e5)).sisa};c.seen=cfg.seen&&cfg.seen===calc(cfg,tx,now).start?x.date:null;c.got={nat,from:x.date};delete c.wait;delete c.first;if(x.amt)c.first={start:x.date,amt:x.amt};
     return said('New period from '+shortDate(x.date)+' with '+rp(x.amt||c.budget)+'.')}
+  if(x.type==='month'){c.first={start:calc(c,tx,now).start,amt:x.amt};return said('This period’s budget is '+rp(x.amt)+'. Next period goes back to '+rp(c.budget)+'.')}
   const k=calc(c,tx,now),back=k.inP.filter(t=>t.back).reduce((n,t)=>n+t.amt,0);c.first={start:k.start,amt:x.amt+k.spent-back+k.aside};return said('Money left set to '+rp(x.amt)+'. Bills and events you’re holding come out of it.')}
 function waitCard(c){return cfg.wait?el('section',{class:'card'},el('strong',{},'Waiting for your money'),el('div',{class:'mute'},'Expected '+shortDate(cfg.wait.eta)+'. You are still on last period’s budget.'),el('p',{},el('button',{type:'button',onclick:()=>applyCycle({type:'got',amt:0,date:c.today})},'Money is in'))):null}
 function applyBackup(text,done){let d;try{d=JSON.parse(text);if(!(d.cfg&&d.cfg.budget>0&&Array.isArray(d.tx)))throw 0}catch(e){note('That backup couldn’t be read.',true);return}
@@ -556,7 +559,7 @@ function pocketView(){const list=cfg.pockets||[];
 function newPeriodCard(c){if(cfg.wait||cfg.seen===c.start||(day(c.today)-day(c.start))/864e5>7||!tx.some(t=>t.date<c.start))return null;
   const left=cfg.prev&&cfg.prev.start===c.start?cfg.prev.left:calc({...cfg,wait:null,got:null},tx,new Date(day(c.start).getTime()-864e5)).sisa;
   const cats=Object.entries(cfg.cats||{}).filter(([k,v])=>v>0&&allCats().includes(k)),free=c.budget-c.reserved-c.aside-cats.reduce((n,x)=>n+x[1],0);
-  const names=[...new Set(['Deposito',...(cfg.pockets||[]).filter(x=>!held_(x)).map(x=>x.name)])],goalsList=cfg.goals||[];
+  const names=[...new Set(['Extra','Deposito',...(cfg.pockets||[]).filter(x=>!held_(x)).map(x=>x.name)])],goalsList=cfg.goals||[];
   const move=e=>{e.preventDefault();const a=val('lo-a'),to=$('lo-t').value;if(!a)return note('Enter how much is left.',true);document.activeElement.blur();
     if(to[0]==='g')return setCfg({seen:c.start,goals:goalsList.map((g,i)=>'g'+i===to?{...g,saved:g.saved+a}:g)}).then(()=>note(rp(a)+' added to your savings goal.'));
     const name=to.slice(1),x=pocket(name)||{id:uid(),name,log:[]};return setCfg({seen:c.start,pockets:[...(cfg.pockets||[]).filter(y=>y.id!==x.id),{...x,log:[...x.log,{id:uid(),d:c.today,v:a,b:0,n:'Leftover'}]}]}).then(()=>note(rp(a)+' leftover kept in '+name+'.'))};
@@ -569,8 +572,8 @@ function streak(c){const dates=tx.filter(t=>!t.income&&!t.trip&&!t.papa).map(t=>
   const from=dates[0]>c.start?dates[0]:c.start;let n=0;
   for(let d=day(c.today);iso(d)>=from;d.setDate(d.getDate()-1)){const day_=iso(d),k=calc(cfg,tx.filter(t=>t.date<=day_),new Date(d));if(k.spentToday>k.jatah)break;n++}
   return n}
-function payLink(){const now=new Date(),d=new Date(now.getFullYear(),now.getMonth(),cfg.pay);if(d<=now)d.setMonth(d.getMonth()+1);const f=x=>iso(x).replace(/-/g,''),n=new Date(d);n.setDate(n.getDate()+1);
-  return el('a',{target:'_blank',rel:'noopener',style:'color:var(--accent);font-weight:700',href:'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'Payday: log it in Pockit',details:'Type "gaji masuk" and add anything you missed from blu.',dates:f(d)+'/'+f(n),recur:'RRULE:FREQ=MONTHLY'})},'Add payday reminder to calendar')}
+function payLink(){const now=new Date(),y=now.getFullYear(),m=now.getMonth(),d=payOn(y,m,cfg.pay)>now?payOn(y,m,cfg.pay):payOn(y,m+1,cfg.pay),rule=cfg.pay>28?';BYMONTHDAY='+Array.from({length:cfg.pay-27},(_,i)=>28+i).join(',')+';BYSETPOS=-1':'';const f=x=>iso(x).replace(/-/g,''),n=new Date(d);n.setDate(n.getDate()+1);
+  return el('a',{target:'_blank',rel:'noopener',style:'color:var(--accent);font-weight:700',href:'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'Payday: log it in Pockit',details:'Type "gaji masuk" and add anything you missed from blu.',dates:f(d)+'/'+f(n),recur:'RRULE:FREQ=MONTHLY'+rule})},'Add payday reminder to calendar')}
 function missedCard(c){const last=tx.map(t=>t.date).filter(d=>d<=c.today).sort().pop();if(!last||(day(c.today)-day(last))/864e5<2)return null;
   return el('section',{class:'card'},el('strong',{},'Anything missing?'),el('div',{class:'mute'},'Nothing logged since '+shortDate(last)+'. Check blu and add what you missed, e.g. "lunch 25k kemarin blu".'))}
 // plain sentences that are not in the guide: offer the closest commands
@@ -793,6 +796,7 @@ function render(){$('today').textContent=new Date().toLocaleDateString('en-GB',{
   if(!ready)return;tx=tx.map(t=>({...t,cat:en(t.cat),wallet:en(t.wallet)}));
   if(cfg)cfg={...cfg,cats:Object.fromEntries(Object.entries(cfg.cats||{}).map(([k,v])=>[en(k),v])),daily:Object.fromEntries(Object.entries(cfg.daily||{}).map(([k,v])=>[en(k),v])),renames:Object.fromEntries(Object.entries(cfg.renames||{}).map(([k,v])=>[en(k),v])),removed:(cfg.removed||[]).map(en)};const v=$('view');v.textContent='';$('dock').hidden=!cfg;
   if(!cfg){v.append(settings(),backup());return}
+  setTimeout(restoreDraft);
   const c=calc(cfg,tx,new Date()),recent=[...tx].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
   suggest();const tabs=$('tabs');tabs.textContent='';
   for(const[k,l]of[['home','Home'],['budget','Budget'],['plan','Plan'],['split','Split'],['save','Savings'],['report','Report']])tabs.append(el('button',{type:'button','aria-selected':String(tab===k),onclick:()=>{editing=null;tab=k;render();scrollTo(0,0)}},l));
@@ -823,7 +827,8 @@ $('chat').onsubmit=e=>{e.preventDefault();{const bg=budgetCommand($('say').value
     if(nc.off){if(!Object.hasOwn(cfg.same||{},nc.off.toLowerCase()))return note(nc.off+' isn’t merged with anyone.',true);return unmerge(nc.off)}return mergeNames(nc.nick,nc.main)}}{const raw=$('say').value.trim(),first=fixWord(raw.split(' ')[0]||'');
   if(/^undo$/i.test(first)&&!raw.includes(' ')){$('say').value='';$('preview').textContent='';return undoLast()}
   const sm=raw.match(/^(\S+)(?:\s+(.*))?$/);if(sm&&/^(search|cari)$/.test(first)){query=sm[2]||'';note('');$('say').value='';$('preview').textContent='';tab='report';editing=null;render();scrollTo(0,0);return}}const cc=catCommand($('say').value);
-  if(cc){const from=findCat(cc.from||cc.del);if(!from){const want=(cc.from||'').replace(/^(?:spending|entry)\s+/i,'').toLowerCase(),hit=want&&[...tx].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).find(t=>t.note.toLowerCase()===want);
+  if(cc){const from=findCat(cc.from||cc.del);if(!from){const pk=cc.from&&pocket(cc.from.replace(/^(?:pocket|wallet|dompet)\s+/i,''));if(pk){const nm=cap(cc.to.trim().slice(0,30));if(!nm||pocket(nm)&&pocket(nm)!==pk)return note('That name is already used.',true);$('say').value='';$('preview').textContent='';return setCfg({pockets:cfg.pockets.map(y=>y.id===pk.id?{...y,name:nm}:y)}).then(()=>note(pk.name+' is now '+nm+'.'))}
+      const want=(cc.from||'').replace(/^(?:spending|entry)\s+/i,'').toLowerCase(),hit=want&&[...tx].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).find(t=>t.note.toLowerCase()===want);
       if(!hit)return note('I can’t find a category or entry with that name.',true);const to=cc.to.trim().slice(0,40);$('say').value='';$('preview').textContent='';return save(()=>store.put({...hit,note:to})).then(()=>note('Renamed "'+hit.note+'" to "'+to+'".'))}
     if(cc.del&&armed!==from){armed=from;return note('Delete '+from+'? Its entries move to Other. Tap Add again to confirm.',true)}
     armed='';$('say').value='';$('preview').textContent='';return cc.del?deleteCat(from):renameCat(from,cc.to)}const tc=tripCommand($('say').value);
@@ -882,6 +887,9 @@ function localStore(){const K='jatah-harian';local=true;const flush=()=>{localSt
   return{setCfg:async c=>{for(const k of['owed','debts','bills']){const keep=new Set((c[k]||[]).map(x=>x.id));bury(((cfg&&cfg[k])||[]).map(x=>x.id).filter(i=>!keep.has(i)))}cfg={...c,u:Date.now()};flush()},
     put:async t=>{tx=[...tx.filter(x=>x.id!==t.id),{...t,u:Date.now()}];flush()},del:async id=>{tx=tx.filter(x=>x.id!==id);bury([id]);flush()}}}
 $('helpbtn').onclick=()=>{editing=null;tab='help';render();scrollTo(0,0)};
+{const typed=$('say').oninput,sent=$('chat').onsubmit,keep=()=>ls('draft',$('say').value);
+  $('say').oninput=()=>{typed();keep()};$('chat').onsubmit=e=>{sent(e);keep()};$('quick').addEventListener('click',keep)}
+let draftBack=false;const restoreDraft=()=>{if(draftBack||!cfg)return;draftBack=true;const d=ls('draft');if(d&&!$('say').value){$('say').value=d;$('say').oninput()}};
 (async()=>{render();
   let db=null,id=null;try{if(window.claude){const user=await claude.use('user');db=await claude.use('db');id=user&&await user.id()}}catch(e){}
   if(window.claude)claude.use('downloads').then(d=>{downloads=d}).catch(()=>{});
